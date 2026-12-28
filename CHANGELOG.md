@@ -1,0 +1,31 @@
+# Changelog
+
+All notable changes to `premium-frontend-design-skills` are documented in this file following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and Semantic Versioning.
+
+## [1.0.0] - 2026-12-28
+
+### Added
+- **Core Orchestration & Safety**:
+  - `frontend-design-orchestrator` with progressive-disclosure workflows and 21-project-type routing matrix.
+  - `frontend-preservation` enforcing non-negotiable frontend-only boundaries and `git`-backed verification reports.
+  - Cross-editor entry point `AGENTS.md` and MIT `LICENSE` with third-party attribution notices.
+- **Discovery, Creative Direction & Anti-Slop**:
+  - `design-discovery` with repo-first technical inference and mandatory color + animation preference prompts.
+  - `creative-direction` 10-step visual concept workflow and Design Brief template.
+  - `anti-ai-slop` 14-cliché detector and Impeccable-inspired refinement command passes (`critique`, `audit`, `distill`, `typeset`, `layout`, `harden`, `adapt`, `animate`, `polish`, `overdrive`).
+- **Color Intelligence & Screenshot Analysis**:
+  - `color-intelligence` generating `>= 3` coordinated palettes, visual UI previews, WCAG 2.2 checks, and W3C DTCG semantic tokens (`color-theory`, `palette-generation`, `semantic-color-tokens`, `contrast-rules`).
+  - `screenshot-to-design-system` local image inspection with explicit A/B/C scope control.
+- **Universal UI, Website & Application Skills**:
+  - `premium-ui-design` (layout, typography, spacing, hierarchy, composition, 8-state components).
+  - `website-design` (marketing, SaaS, AI, ecommerce, portfolios, agencies, corporate, docs).
+  - `application-ui-design` (dashboards, enterprise, healthcare, finance, education, booking, marketplaces, auth/onboarding, mobile-first apps).
+- **Motion Engine, Performance & Accessibility**:
+  - `animation-director` with all 8 animation styles, intensity calibration, Stage A Motion Plan, and Stage B minimal library selection.
+  - `advanced-web-animation` references for Motion.dev, GSAP, ScrollTrigger, SVG, Lottie, View Transitions, and opt-in WebGL.
+  - `animation-performance` and `accessible-motion` (tiered `prefers-reduced-motion` and `prefers-reduced-transparency`).
+- **Visual QA, Presets, Patterns, Tools, Evals, Examples & Docs**:
+  - `frontend-visual-qa` iterative real-browser QA loop across `360px`–`1440px` viewports with 10 hard pass/fail gates.
+  - 10 style presets in `styles/` (including strictly opt-in `hand-drawn` and `immersive`) and 9 UI blueprints in `patterns/`.
+  - 4 Python CLI utilities (`check-contrast.py`, `extract-palette.py`, `inspect-frontend.py`, `validate-project.py`) plus `pytest` test suite.
+  - 10 evaluation scenarios in `evals/`, worked examples in `examples/`, full upstream attribution in `SOURCES.md`, and 5 guides in `docs/`.
