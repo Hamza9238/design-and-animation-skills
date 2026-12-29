@@ -1,89 +1,67 @@
 ---
 name: design-discovery
-description: Concise, conversational frontend preference discovery before writing UI code. Use when starting a new website or app, redesigning an existing interface, or whenever user color preferences, animation style, visual direction, audience, or reference screenshots have not yet been gathered.
+description: Progressive, jargon-free conversational preference discovery with sensible defaults and "Surprise me" delegation. Infers technical details from the codebase automatically, asks only essential questions, and presents visual and experience choices instead of technical jargon. Use when starting a new interface, redesign, or style exploration.
 license: MIT
-compatibility: Framework-independent Agent Skill. Uses tools/inspect-frontend.py when available to infer repo facts instead of asking technical questions.
+compatibility: Framework-independent Agent Skill. Uses tools/inspect-frontend.py and tools/design-profile.py when available to infer repo facts and reuse .design/ preferences automatically.
 metadata:
   author: premium-frontend-design-skills
-  version: "1.0.0"
+  version: "1.1.0"
   category: discovery
 ---
 
-# Design Discovery
+# Design Discovery (Progressive & Visual-First)
 
-Gather the essential creative preferences needed to deliver a bespoke interface—without overwhelming the user with a massive questionnaire. Infer technical details from the repository first, ask concise questions with sensible defaults, and **always** present explicit options for color direction and animation style.
+Make setting up a distinctive design effortless—even for users with zero background in frontend design, color theory, or animation libraries.
 
-## Step 1: Infer Before Asking
+## Core UX Principles
 
-On any existing repository, run `python tools/inspect-frontend.py --path .` (or read `package.json`, layout files, and stylesheet configs directly). **Never ask the user** questions the repo already answers:
+1. **Infer Technical Details Automatically**: Run `python tools/inspect-frontend.py --path .` (or inspect project files) **before** asking anything. Never ask users about their framework, CSS setup, breakpoints, or installed animation libraries when the repo already reveals them.
+2. **Reuse `.design/profile.json` Automatically**: If the project already has an approved `.design/profile.json`, reuse those preferences immediately and let the user know they can say *"change style"* anytime—never repeat discovery unnecessarily and never overwrite an existing profile without approval.
+3. **Speak in Visuals & Feelings, Not Jargon**:
+   - **NEVER** ask a beginner *"Which color harmony algorithm (split-complementary vs tetradic)?"* → Instead show **rendered visual palette previews** and ask which one looks right.
+   - **NEVER** ask a beginner *"Should we use GSAP ScrollTrigger or Motion.dev?"* → Instead ask **what feel/experience** they want, then pick the minimal library behind the scenes.
+   - **NEVER** ask a beginner *"What CSS media-query breakpoints do you want?"* → Automatically inspect the project and design cleanly for phones, tablets, laptops, and desktops.
+4. **Always Allow Skipping or `"Surprise me"`**: Every question has a sensible default, and users can reply **"Surprise me"** (for everything or for any individual item) to let the agent curate domain-appropriate choices.
 
-- Frontend framework (Next.js, React, Vue, Svelte, Astro, Angular, Vanilla)
-- Styling system (Tailwind, SCSS, CSS Modules, Styled Components, CSS variables)
-- Installed animation libraries (`motion`, `framer-motion`, `gsap`, `three`, `lottie-web`, `lenis`)
-- Existing design tokens or brand colors already defined in CSS/config
-- Whether the request targets an existing repo (frontend-only) or greenfield project
+## Concise Progressive Questions (Ask Only What's Missing)
 
-## Step 2: Ask a Concise, Scannable Set of Questions
+Keep discovery to **at most 4–5 compact items** in one message—skip anything already answered in the prompt or `.design/profile.json`:
 
-Ask at most 4–6 compact items in a single turn. Omit anything the user already stated in their prompt. Always state sensible defaults so the user can simply reply "use defaults" or adjust one line.
+1. **What are we building & who is it for?** *(skip if already stated)* — e.g., online shop, personal portfolio, business dashboard, booking app.
+2. **Visual Direction** *(offer 3–4 plain-English fits + `"Surprise me"`)*:
+   - Clean & minimal · Warm editorial · Sleek modern product · Bold cinematic · Friendly & playful · Refined luxury *(mention hand-drawn or 3D immersive only if requested)*
+3. **Colors — MANDATORY** *(accept plain descriptions, colors, a screenshot, or `"Surprise me"`)*:
+   > **What color vibe fits best?**
+   > - Dark and sophisticated · Light and minimal · Warm and natural · Cool and modern · Vibrant and energetic · Luxury and muted
+   > - Use my brand color(s) *(e.g., `forest green`, `#0F766E`, or paste RGB/palette)*
+   > - Match colors from a reference image / screenshot
+   > - **Surprise me** *(suggest 3 visual options tailored to my product)*
+4. **Animation Feel & Intensity — MANDATORY for interactive/full pages**:
+   > **How should the page feel when you scroll and click?** *(Pick 1 main feel, optional 2nd, or `"Surprise me"`)*
+   > 1. **Smooth & Apple-like** — fluid, tactile, responsive feel
+   > 2. **Cinematic scroll story** — dramatic reveals as you scroll
+   > 3. **Playful & bouncy** — energetic, friendly motion
+   > 4. **Editorial typography** — magazine-style headline reveals
+   > 5. **Quiet & minimal** — calm, barely-there polish
+   > 6. **3D & immersive** — interactive visual background *(includes automatic mobile/calm fallback)*
+   > 7. **Crisp UI feedback** — snappy buttons, tabs, drawers, and forms
+   > 8. **Calm / No motion** — instant, distraction-free transitions
+   >
+   > **Intensity**: `subtle` | `balanced` *(default)* | `expressive`
+5. **Device Focus & Reference (optional)**: Mostly phones, mostly desktop, or both equally? Any screenshot/site you admire? *(Default: balanced phone + desktop.)*
 
-1. **Product & Audience** (if unclear): What does this product do, and who uses it primarily (e.g., B2B ops teams, luxury shoppers, developers, patients, creative directors)?
-2. **Primary Visual Direction**: Offer 3–4 domain-appropriate options from `styles/` (e.g., minimal, editorial, apple-inspired, cinematic, playful, luxury, brutalist, futuristic). Mention `hand-drawn` or `immersive` only if the user hints at them.
-3. **Color Direction — MANDATORY** (see Step 3 below).
-4. **Animation Style & Intensity — MANDATORY** (see Step 4 below).
-5. **Target Devices & References**: Desktop-first, balanced, or mobile-first? Any screenshot, image, or site URL for color or layout inspiration?
+## After Discovery: Visual Alternatives First
 
-## Step 3: Mandatory Color-Preference Interaction
+- Immediately route color input through [color-intelligence](../color-intelligence/SKILL.md) to show **>= 3 rendered visual palette previews** (not hex lists alone)—or [screenshot-to-design-system](../screenshot-to-design-system/SKILL.md) with plain A / B / C choices if an image was provided.
+- For major builds or redesigns, bundle the confirmed choices into the concise **Design Proposal** ([proposal-and-approval.md](../frontend-design-orchestrator/references/proposal-and-approval.md)) before writing large code changes.
+- For `"Surprise me"` / `"Just build it"` requests, pick domain-authentic defaults (never generic dark-purple-bento clichés), build cleanly, and still present a crisp 5-line summary of the palette, style, and motion chosen so anything can be adjusted in one reply.
 
-**Never assume** a user wants purple, blue, black, or white. Always offer a clear way to choose colors:
+## Compact Discovery Summary
 
-> **What color direction would you prefer?**
-> - Dark and sophisticated
-> - Light and minimal
-> - Warm and natural
-> - Cool and futuristic
-> - Vibrant and energetic
-> - Luxury and muted
-> - Use my brand colors *(paste named color, hex, RGB, or full palette)*
-> - I will upload a reference image/screenshot
-> - Suggest options based on my product
->
-> *Custom color input (e.g. `emerald green`, `#0F766E`, `rgb(15, 118, 110)`, or multiple colors) is always welcome.*
-
-Once the user responds (even with a single color or mood), invoke [color-intelligence](../color-intelligence/SKILL.md) to generate **at least 3 coordinated candidate palettes** with exact HEX values, WCAG contrast checks, and a **visual UI preview**. If they upload a screenshot, invoke [screenshot-to-design-system](../screenshot-to-design-system/SKILL.md) first and confirm scope A / B / C.
-
-## Step 4: Mandatory Animation-Style Selection
-
-Before implementing significant motion, ask the user to choose:
-
-> **What animation style fits this project?** *(Pick 1 primary, optional 1 secondary)*
-> 1. **Apple-inspired Fluid Motion** — Natural springs, spatial continuity, interruptible gestures
-> 2. **Cinematic Scroll Storytelling** — Scroll-linked reveals, pinned scenes, parallax pacing
-> 3. **Playful & Expressive** — Bouncy springs, magnetic hover, elastic micro-feedback
-> 4. **Editorial & Kinetic Typography** — Masked headline reveals, typographic pacing
-> 5. **Minimal & Subtle** — Quiet opacity/transform transitions, minimal distraction
-> 6. **3D & Immersive** — WebGL, shaders, depth/perspective *(mobile & reduced-motion fallback included)*
-> 7. **Functional Micro-interactions** — Crisp button, toggle, modal, drawer, and form feedback
-> 8. **No Motion / Reduced Motion** — Accessibility-first instant or ultra-subtle state changes
->
-> **Intensity**: `subtle` | `balanced` *(default)* | `expressive`
-
-Pass the selection directly to [animation-director](../animation-director/SKILL.md). Always honor system `prefers-reduced-motion: reduce` regardless of the selected style.
-
-## Handling "Just Build It" Requests
-
-When a user explicitly asks not to be questioned and to proceed immediately:
-- Choose domain-appropriate defaults (avoiding generic purple/dark/bento defaults).
-- Still **briefly present** the chosen color palette (with contrast verification and tokens) and chosen animation style + intensity at the top of your summary so the user can swap either in one reply.
-- Still never apply `hand-drawn` or `immersive` WebGL automatically unless requested.
-
-## Output of Discovery
-
-Record a crisp 6-line summary before transitioning to `creative-direction`:
-
-- **Project Type & Mode**: (e.g., #7 Analytics Dashboard — `operate`)
-- **Framework / Stack**: (inferred or agreed)
-- **Audience & Goal**: (1 sentence)
-- **Color Input**: (user choice / hex / screenshot + scope)
-- **Animation Selection**: (primary + optional secondary + intensity)
-- **Devices & Constraints**: (target viewports, frontend-only boundary, real data rules)
+Record before moving to `creative-direction` or implementation:
+- **Mode & Project Type**: (e.g., Mode 2 Redesign · #7 Analytics Dashboard)
+- **Inferred Stack**: (detected from repo automatically)
+- **Visual Direction & Audience**: (1 line)
+- **Color Choice**: (selected visual option or screenshot + scope)
+- **Animation Experience**: (chosen style + optional secondary + intensity)
+- **Responsive Focus & `.design/` Profile**: (phone/desktop priority; saved/reused status)
