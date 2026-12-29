@@ -1,0 +1,48 @@
+{
+  "schemaVersion": "1.0",
+  "projectName": "Botanical Roasters",
+  "projectType": "Ecommerce store",
+  "audience": "Specialty coffee shoppers on phones and laptops",
+  "visualDirection": "editorial",
+  "palette": {
+    "name": "Emerald + Warm Ivory",
+    "mode": "light-with-dark-option",
+    "tokens": {
+      "--color-primary": "#0F6B52",
+      "--color-primary-hover": "#0C5642",
+      "--color-primary-foreground": "#FFFFFF",
+      "--color-secondary": "#2E3833",
+      "--color-accent": "#B48A3E",
+      "--color-background": "#F7F5F0",
+      "--color-surface": "#FFFFFF",
+      "--color-surface-elevated": "#FFFDF9",
+      "--color-muted": "#ECE8DF",
+      "--color-text-primary": "#141B18",
+      "--color-text-secondary": "#48544E",
+      "--color-border": "#DDD7CB",
+      "--color-focus": "#0F6B52",
+      "--color-danger": "#B91C1C"
+    }
+  },
+  "typography": {
+    "display": "Instrument Serif",
+    "body": "Plus Jakarta Sans",
+    "mono": "IBM Plex Mono"
+  },
+  "animation": {
+    "primaryStyle": "Apple-inspired Fluid Motion",
+    "secondaryStyle": "Functional Micro-interactions",
+    "intensity": "subtle",
+    "respectReducedMotion": true
+  },
+  "responsive": {
+    "priority": "mobile-first",
+    "viewports": [360, 390, 768, 1024, 1440]
+  },
+  "frontendPreservation": {
+    "enabled": true,
+    "protectedPaths": ["src/app/api", "prisma", "middleware.ts", ".env"]
+  },
+  "approvedByUser": true,
+  "updatedAt": "2026-12-29T00:00:00Z"
+}
