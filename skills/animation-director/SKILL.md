@@ -13,9 +13,11 @@ metadata:
 
 Motion should clarify spatial relationships, confirm user intent, and reinforce brand temperament—never decorate every paragraph with identical fade-ups.
 
-## Mandatory Animation Style Selection
+## Mandatory Animation Style Selection (Experience First, Libraries Hidden)
 
-Before writing significant animations, present the **8 animation styles** (detailed in [references/motion-styles.md](references/motion-styles.md)) and ask the user to select:
+**Never** ask beginners to choose between GSAP ScrollTrigger, Motion.dev, CSS WAAPI, or Three.js. Ask **what feel and experience** they want from the **8 animation styles** below (or accept `"Surprise me"`), then silently choose the smallest fitting technology in Stage B. If an experienced developer explicitly specifies a library (e.g., *"Use Motion.dev only"*), honor it directly.
+
+Before writing significant animations, present the **8 animation styles** (detailed in [references/motion-styles.md](references/motion-styles.md)) and let the user select:
 
 - **1 Primary Style** (from Styles 1–8)
 - **Optional 1 Secondary Style** (e.g., *Cinematic Scroll Storytelling* primary + *Functional Micro-interactions* secondary)

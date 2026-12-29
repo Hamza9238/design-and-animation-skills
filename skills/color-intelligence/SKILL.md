@@ -15,6 +15,13 @@ Transform any color input—from a single word like "emerald green" to a full br
 
 **Never** assume every project wants purple, blue, black, or white. **Never** present only a raw list of hex codes.
 
+## Visual Selection Over Technical Jargon
+
+- Do **not** ask beginners to pick a mathematical color harmony algorithm (such as *split-complementary* vs *tetradic*) or explain OKLCH theory unless they ask.
+- Internally compute harmonious palettes using [references/palette-generation.md](references/palette-generation.md), then present **actual rendered UI previews** (cards, buttons, headings, body text, borders, inputs) with a 1-sentence plain-English mood label so the user simply picks the option that looks best.
+- If the user says `"Surprise me"`, propose 3 domain-authentic palettes immediately and highlight one recommended choice.
+- For experienced developers who request specific token schemas (Tailwind v4 `@theme`, W3C DTCG JSON, CSS custom properties), emit exact technical tokens cleanly.
+
 ## Supported Inputs
 
 - Named colors (`forest green`, `terracotta`, `cobalt`)
