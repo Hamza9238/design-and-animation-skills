@@ -214,6 +214,28 @@ def classify_path(rel_path: Path) -> str:
     return "review_before_editing"
 
 
+def read_design_profile(root: Path) -> Dict[str, object]:
+    profile_path = root / ".design" / "profile.json"
+    if not profile_path.is_file():
+        return {"exists": False, "path": ".design/profile.json"}
+    try:
+        data = json.loads(profile_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        return {"exists": True, "path": ".design/profile.json", "error": str(exc)}
+    palette = data.get("palette", {}) if isinstance(data, dict) else {}
+    anim = data.get("animation", {}) if isinstance(data, dict) else {}
+    return {
+        "exists": True,
+        "path": ".design/profile.json",
+        "projectName": data.get("projectName"),
+        "visualDirection": data.get("visualDirection"),
+        "paletteName": palette.get("name") if isinstance(palette, dict) else None,
+        "animationStyle": anim.get("primaryStyle") if isinstance(anim, dict) else None,
+        "animationIntensity": anim.get("intensity") if isinstance(anim, dict) else None,
+        "overwriteProtection": "Never overwrite without explicit user approval",
+    }
+
+
 def inspect_repository(root: Path) -> Dict[str, object]:
     root = root.resolve()
     deps = read_package_json(root)
@@ -275,6 +297,7 @@ def inspect_repository(root: Path) -> Dict[str, object]:
         "frameworks": frameworks,
         "styling": styling,
         "animation_libraries": animation_libs,
+        "design_profile": read_design_profile(root),
         "safe_frontend_count": len(safe_frontend),
         "prohibited_backend_count": len(prohibited_backend),
         "safe_frontend_sample": safe_frontend[:40],
@@ -293,6 +316,12 @@ def format_markdown(report: Dict[str, object]) -> str:
         if anims
         else "None installed (prefer Pure CSS or minimal single library)"
     )
+    dp = report.get("design_profile", {})
+    dp_str = (
+        f"Found (`{dp.get('path')}` — {dp.get('visualDirection')}, {dp.get('paletteName')}; reuse & never overwrite without approval)"
+        if isinstance(dp, dict) and dp.get("exists")
+        else "None found (will offer to save after approval)"
+    )
     git_info = report["git"]
     lines = [
         f"# Frontend Inspection Report: `{report['root']}`",
@@ -300,6 +329,8 @@ def format_markdown(report: Dict[str, object]) -> str:
         f"- **Frameworks**: {frameworks}",
         f"- **Styling**: {styling}",
         f"- **Animation Libraries**: {anim_str}",
+        f"- **Saved `.design/` Profile**: {dp_str}",
+        f"- **Frontend Preservation Mode**: ON by default",
         f"- **Safe Frontend Files**: {report['safe_frontend_count']}",
         f"- **Prohibited Backend / Infra Files**: {report['prohibited_backend_count']}",
         f"- **Files Requiring Manual Scope Check**: {report['review_before_editing_count']}",

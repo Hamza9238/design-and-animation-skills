@@ -81,10 +81,14 @@ EXPECTED_TOOLS = {
     "extract-palette.py",
     "check-contrast.py",
     "inspect-frontend.py",
+    "design-profile.py",
     "validate-project.py",
 }
 
 EXPECTED_DOCS = {
+    "quick-start.md",
+    "commands.md",
+    "troubleshooting.md",
     "installation.md",
     "usage.md",
     "architecture.md",
