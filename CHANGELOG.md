@@ -2,6 +2,19 @@
 
 All notable changes to `premium-frontend-design-skills` are documented in this file following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and Semantic Versioning.
 
+## [1.1.0] - 2026-12-29
+
+### Added
+- **Beginner-Friendly UX & Ease of Use**:
+  - Upgraded `frontend-design-orchestrator` into a single natural-language entry point supporting all **6 natural working modes** (*Create new website*, *Redesign existing website*, *Add or improve animations*, *Screenshot to design*, *Explore visual styles*, *Audit and polish*).
+  - Added **Project Design Profile System (`.design/`)**: `skills/frontend-design-orchestrator/references/design-profile.md`, `tools/design-profile.py` (with strict overwrite protection requiring `--approve-overwrite`), automatic `.design/` detection inside `tools/inspect-frontend.py`, and `examples/design-profiles/sample-profile.json`.
+  - Added **Design Proposal & Smart Approval Protocol** (`references/proposal-and-approval.md`): concise 6-point proposal before major redesigns while skipping unnecessary ceremony for small explicit tweaks.
+  - Added **Discoverable Quick Commands** (`references/quick-commands.md` and `docs/commands.md`): `/design`, `/redesign`, `/animate`, `/palette`, `/from-screenshot`, `/explore-styles`, `/critique`, `/polish`, `/responsive`, `/profile`, always paired with natural language.
+  - Added **Beginner Documentation Suite**: `docs/quick-start.md`, `docs/commands.md`, and `docs/troubleshooting.md`.
+  - Added **Eval 11** (`eval-11-beginner-ux-and-design-profile.md`) and expanded `pytest` tests verifying `.design/` persistence, overwrite protection, contrast checks on exported tokens, and `inspect-frontend.py` profile detection.
+- **Visual-First Selection & Default-ON Preservation**:
+  - Updated `design-discovery`, `color-intelligence`, `animation-director`, `frontend-preservation`, `frontend-visual-qa`, `AGENTS.md`, `README.md`, and `docs/usage.md` to prioritize visual previews, feel-based motion selection, `"Surprise me"` delegation, plain-English QA fix summaries, and default-ON Frontend Preservation Mode.
+
 ## [1.0.0] - 2026-12-28
 
 ### Added

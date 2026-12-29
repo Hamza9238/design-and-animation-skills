@@ -1,33 +1,59 @@
 # Premium Frontend Design & Motion Intelligence
 
-An open-source, framework-independent collection of **15 modular AI Agent Skills**, **10 visual style presets**, **9 reusable UI pattern blueprints**, **4 Python verification utilities**, and a **10-scenario evaluation suite** that teaches AI coding agents to design, animate, and visually verify distinctive, production-grade frontends—while keeping backend code strictly untouched.
+An open-source, framework-independent collection of **15 modular AI Agent Skills**, **10 visual style presets**, **9 reusable UI pattern blueprints**, **5 Python verification & profile utilities**, and an **11-scenario evaluation suite** that turns AI coding agents into a complete frontend design, motion, and visual QA team—**while keeping backend code strictly untouched**.
+
+Built for **everyone**:
+- **New to frontend design or animation libraries?** Just say what you want in plain English (*"Build me a beautiful website"*, *"Make my dashboard look premium"*, *"Add Apple-style animations"*, or *"Surprise me"*). You pick from visual previews while the orchestrator handles tokens, layouts, responsive breakpoints, and animation libraries automatically. → Start with the [2-Minute Quick Start](docs/quick-start.md).
+- **Experienced frontend developer?** Control exact design systems, `.design/` profiles, W3C DTCG tokens, specific animation engines (`CSS`, `Motion.dev`, `GSAP`, `View Transitions`, opt-in `WebGL`), and individual skills directly. → Jump to [Architecture](docs/architecture.md) or [Skill Selection](docs/skill-selection.md).
+
+---
+
+## Try It in Plain English (One Intelligent Entry Point)
+
+You only ever need to talk to **one entry point** ([frontend-design-orchestrator](skills/frontend-design-orchestrator/SKILL.md)). No skill names or technical terms required:
+
+| Plain-English Prompt | Optional Shortcut | Automatic Working Mode |
+| --- | --- | --- |
+| *"Build me a beautiful website for my bakery."* | `/design` | **1. Create new website** |
+| *"Make my dashboard look premium."* | `/redesign` | **2. Redesign existing website** *(Frontend Preservation ON)* |
+| *"Add Apple-style animations."* | `/animate` | **3. Add or improve animations** |
+| *"Make this page look like my reference image."* | `/from-screenshot` | **4. Screenshot to design** *(A: colors / B: vibe / C: layout)* |
+| *"Show me 3 different looks before we build."* | `/explore-styles` | **5. Explore visual styles** |
+| *"Improve the mobile version"* / *"Review and polish my frontend."* | `/responsive` · `/polish` · `/critique` | **6. Audit and polish** |
+| *"Use forest green colors"* / *"Surprise me"* | `/palette` | **Color Intelligence** *(rendered visual previews + contrast check)* |
+| *"Remember this style for future pages."* | `/profile` | **`.design/` Design Profile** *(reused automatically, never overwritten without approval)* |
+
+See all shortcuts and examples in [docs/commands.md](docs/commands.md).
+
+---
+
+## Designed for Effortless Usability
+
+1. **Visual Selection Instead of Technical Jargon**: Never get quizzed on color harmony math, CSS breakpoints, or GSAP vs Motion.dev—pick from rendered visual palette previews and plain-English motion feels (or say **`"Surprise me"`**).
+2. **Progressive Discovery**: Existing repo framework, CSS setup, installed libraries, and `.design/` profiles are inspected automatically (`tools/inspect-frontend.py`) so the agent asks only essential missing questions.
+3. **Preview & Smart Approval**: Before major redesigns or full builds, the agent shows a concise 6-point **Design Proposal** (visual direction, palette preview, typography, layout, animation feel, expected frontend files) and asks for approval. Small explicit tweaks skip unnecessary confirmation.
+4. **Reusable `.design/` Project Profiles**: Save approved choices in `.design/profile.json` and `.design/tokens.css` so future pages match automatically—enforced with strict overwrite protection (`tools/design-profile.py`).
+5. **Frontend Preservation Mode ON by Default**: Backend source code, databases, migrations, API routes, auth/authorization, server actions, `.env*`, and deployment configs are **never** modified. Every existing-project edit finishes with a verified file-change report, and backend blockers are explained honestly instead of edited.
+6. **Honest Browser Visual Review**: Whenever browser tooling is available, the agent checks `360px`, `390px`, `768px`, `1024px`, and `1440px` viewports, summarizes meaningful problems & fixes in plain English, and never claims unexecuted browser, WCAG, or 60fps validation.
+
+---
 
 ## Why This Project Exists
 
 Left unguided, AI coding agents routinely produce recognizable "AI slop": centered headlines over purple-to-blue radial orbs, three identical shadowed cards with floating icons, monotonous Inter-only typography, unreadable dark-gray muted text, stacked overlapping animation libraries, broken `360px` mobile layouts, invented customer testimonials, and accidental backend edits.
 
-This repository replaces ad-hoc prompting with a structured, multi-disciplinary engineering system combining creative direction, product design, UI/UX systems, motion choreography, accessibility, frontend performance, strict backend preservation, and iterative real-browser QA. Its goal is **not** to make every website look like Apple or Linear—it uses Apple, Linear, Stripe, Framer, and top independent studios as *craft benchmarks* while establishing a bespoke visual identity for every product and domain.
-
----
-
-## Critical Guarantee: Strictly Frontend Only
-
-When applied to any existing codebase, [frontend-preservation](skills/frontend-preservation/SKILL.md) and [tools/inspect-frontend.py](tools/inspect-frontend.py) enforce a non-negotiable firewall:
-
-- **NEVER modifies** backend source code, business logic, database schemas/migrations, models/entities, controllers, services, API routes, auth/authorization logic, server-side validation, API contracts, server actions, `.env*` files, or deployment infrastructure.
-- **ALWAYS preserves** live API calls, database records, form submissions, auth flows, routing, and state—never replacing production data with hardcoded mocks.
-- **ALWAYS reports** every modified file and verifies via `git status`/`git diff` that **0 backend files** were touched.
+This repository replaces ad-hoc prompting with a structured engineering system using Apple, Linear, Stripe, Framer, and top independent studios as *quality references*—never copying their branding or forcing every website into one template.
 
 ---
 
 ## Architecture Overview
 
-Built on the open **Agent Skills specification** (`agentskills.io`) with strict **progressive disclosure** so agents load only the exact skills and reference documents needed for the current task (see [docs/architecture.md](docs/architecture.md)):
+Built on the open **Agent Skills specification** (`agentskills.io`) with strict **progressive disclosure** (see [docs/architecture.md](docs/architecture.md)):
 
 ```text
 .
-├── README.md                 # Project overview & quickstart
-├── AGENTS.md                 # Cross-editor agent entry rules & skill map
+├── README.md                 # Overview, beginner quickstart, and architecture map
+├── AGENTS.md                 # Cross-editor entry rules, Frontend Preservation, and skill map
 ├── SOURCES.md                # Full attribution & licenses for all 10 upstream sources
 ├── LICENSE                   # MIT License (+ Apache-2.0 third-party notice)
 ├── CONTRIBUTING.md           # Contribution & Agent Skills spec guide
@@ -35,11 +61,11 @@ Built on the open **Agent Skills specification** (`agentskills.io`) with strict 
 ├── skills/                   # 15 independently reusable Agent Skills (SKILL.md + references/)
 ├── styles/                   # 10 visual presets (hand-drawn & immersive strictly opt-in)
 ├── patterns/                 # 9 reusable UI & interaction blueprints
-├── tools/                    # 4 Python CLI tools (contrast, offline palette, repo audit, validator)
-├── evals/                    # 10 structured evaluation scenarios across 6 categories
-├── examples/                 # Worked design briefs, emerald palettes, motion snippets, good vs bad
+├── tools/                    # 5 Python CLI tools (contrast, palette, inspect, design-profile, validator)
+├── evals/                    # 11 structured evaluation scenarios across 6 categories
+├── examples/                 # Design briefs, .design/ profile sample, emerald palettes, motion, good vs bad
 ├── tests/                    # Automated pytest verification suite
-└── docs/                     # Installation, usage, architecture, skill selection, integrations
+└── docs/                     # Quick Start, Commands, Troubleshooting, Install, Usage, Architecture, Integrations
 ```
 
 ---
@@ -48,121 +74,62 @@ Built on the open **Agent Skills specification** (`agentskills.io`) with strict 
 
 | Skill | Responsibility |
 | --- | --- |
-| [frontend-design-orchestrator](skills/frontend-design-orchestrator/SKILL.md) | Primary entry point: classifies project, enforces boundaries, routes selectively |
-| [design-discovery](skills/design-discovery/SKILL.md) | Concise conversational preference gathering + mandatory color & animation selection |
+| [frontend-design-orchestrator](skills/frontend-design-orchestrator/SKILL.md) | Single natural-language entry point, 6 working modes, `.design/` profiles, proposals, routing |
+| [design-discovery](skills/design-discovery/SKILL.md) | Progressive jargon-free discovery, visual choices, `"Surprise me"` defaults |
 | [creative-direction](skills/creative-direction/SKILL.md) | 10-step visual concept workflow, tension moves, domain differentiation, Design Brief |
-| [color-intelligence](skills/color-intelligence/SKILL.md) | `>= 3` coordinated palettes, visual UI previews, WCAG 2.2 contrast, semantic tokens |
-| [screenshot-to-design-system](skills/screenshot-to-design-system/SKILL.md) | Local image/screenshot color extraction with explicit A / B / C scope control |
+| [color-intelligence](skills/color-intelligence/SKILL.md) | `>= 3` coordinated palettes, rendered visual previews, WCAG 2.2 contrast, semantic tokens |
+| [screenshot-to-design-system](skills/screenshot-to-design-system/SKILL.md) | Local offline image/screenshot extraction with explicit A / B / C scope control |
 | [premium-ui-design](skills/premium-ui-design/SKILL.md) | Layout systems, expressive typography, spacing, hierarchy, composition, 8-state components |
 | [website-design](skills/website-design/SKILL.md) | Marketing, SaaS, AI, ecommerce, portfolios, agencies, personal, corporate, docs |
 | [application-ui-design](skills/application-ui-design/SKILL.md) | Dashboards, enterprise, fintech, healthcare, education, booking, marketplaces, auth, mobile |
-| [animation-director](skills/animation-director/SKILL.md) | 8 animation styles, intensity calibration, Stage A Motion Plan, Stage B tech selection |
+| [animation-director](skills/animation-director/SKILL.md) | 8 feel-first animation styles, intensity calibration, Stage A Motion Plan, Stage B tech selection |
 | [advanced-web-animation](skills/advanced-web-animation/SKILL.md) | Motion.dev, GSAP, ScrollTrigger, SVG, Lottie, View Transitions, opt-in WebGL |
 | [animation-performance](skills/animation-performance/SKILL.md) | Compositor-only motion, zero layout thrash, cleanup, interruptibility, honest profiling |
 | [accessible-motion](skills/accessible-motion/SKILL.md) | Tiered `prefers-reduced-motion`, `prefers-reduced-transparency`, WCAG 2.2 motion safety |
-| [frontend-preservation](skills/frontend-preservation/SKILL.md) | Pre-change repo audit, prohibited backend boundaries, post-change verification report |
-| [anti-ai-slop](skills/anti-ai-slop/SKILL.md) | 14 AI-cliché detectors + Impeccable-inspired passes (`critique`, `distill`, `typeset`, `harden`, `polish`, etc.) |
-| [frontend-visual-qa](skills/frontend-visual-qa/SKILL.md) | Iterative Playwright real-browser screenshot loop (`360px`–`1440px`) + 10 objective gates |
-
-### How the Orchestrator Chooses Skills
-
-The orchestrator classifies the request and loads **only** the minimal matching subset (full matrix in [skills/frontend-design-orchestrator/references/skill-routing.md](skills/frontend-design-orchestrator/references/skill-routing.md)):
-
-- **Marketing / AI landing page** → `design-discovery` + `creative-direction` + `color-intelligence` + `website-design` + `premium-ui-design` + `animation-director` + `anti-ai-slop` + `frontend-visual-qa`
-- **Existing analytics / SaaS dashboard** → `frontend-preservation` + `design-discovery` + `application-ui-design` + `color-intelligence` + `premium-ui-design` + `frontend-visual-qa`
-- **Screenshot color extraction** → `screenshot-to-design-system` + `color-intelligence` (+ `premium-ui-design` for Scope B/C)
-- **Animation upgrade** → `frontend-preservation` + `animation-director` + `advanced-web-animation` + `animation-performance` + `accessible-motion`
-- **Generic page rescue** → `frontend-preservation` + `anti-ai-slop` + `creative-direction` + `frontend-visual-qa`
-- **Handmade doodle (opt-in only)** → `styles/hand-drawn/STYLE.md` + `creative-direction` + `color-intelligence`
-- **Immersive WebGL hero (opt-in only)** → `styles/immersive/STYLE.md` + `creative-direction` + `animation-director` + `advanced-web-animation`
+| [frontend-preservation](skills/frontend-preservation/SKILL.md) | Strict frontend-only boundary (default ON), audit, blocker reporting, verification report |
+| [anti-ai-slop](skills/anti-ai-slop/SKILL.md) | 14 AI-cliché detectors + Impeccable-inspired passes (`critique`, `distill`, `typeset`, `harden`, `polish`) |
+| [frontend-visual-qa](skills/frontend-visual-qa/SKILL.md) | Iterative real-browser review (`360px`–`1440px`), 10 objective gates, plain-English fix summary |
 
 ---
 
-## Supported Website & Application Types (21)
+## Supported Project Types (21) & Animation Styles (8)
 
-1. Marketing websites · 2. SaaS websites & applications · 3. AI product websites · 4. Ecommerce stores · 5. Enterprise applications · 6. Admin dashboards · 7. Analytics dashboards · 8. Portfolios · 9. Agency websites · 10. Personal websites · 11. Corporate websites · 12. Educational platforms · 13. Healthcare interfaces · 14. Financial applications · 15. Booking & reservation apps · 16. Marketplaces · 17. Documentation websites · 18. Authentication & onboarding screens · 19. Internal business applications · 20. Mobile-first web applications · 21. Individual UI components (forms, tables, charts, settings, modals, etc.).
-
-See [docs/skill-selection.md](docs/skill-selection.md) for the complete 21-type routing guide.
-
----
-
-## Supported Animation Styles (8)
-
-Users choose **1 primary style**, an **optional secondary style**, and **intensity** (`subtle` | `balanced` | `expressive`):
-
-1. **Apple-inspired Fluid Motion** — Damped springs, spatial continuity, interruptible gestures
-2. **Cinematic Scroll Storytelling** — Scrubbed chapters, selective desktop pinning, parallax pacing
-3. **Playful & Expressive** — Bouncy springs, magnetic CTA hover, elastic tactile feedback
-4. **Editorial & Kinetic Typography** — Line-masked headline reveals, poised editorial easing
-5. **Minimal & Subtle** — Quiet opacity/micro-transform cues for dense enterprise/fintech/docs
-6. **3D & Immersive** *(strictly opt-in)* — WebGL/Three.js/fluid hero with mobile & reduced-motion fallbacks
-7. **Functional Micro-interactions** — Crisp button, toggle, drawer, modal, form, and toast physics
-8. **No Motion / Reduced Motion** — Accessibility-first instant or ultra-subtle state transitions
-
-System `prefers-reduced-motion: reduce` is **always** respected regardless of the selected style.
+- **21 Project Types**: Marketing websites · SaaS websites & apps · AI product websites · Ecommerce stores · Enterprise apps · Admin dashboards · Analytics dashboards · Portfolios · Agency websites · Personal websites · Corporate websites · Educational platforms · Healthcare interfaces · Financial apps · Booking & reservation apps · Marketplaces · Documentation sites · Auth & onboarding screens · Internal business apps · Mobile-first web apps · Individual UI components. *(Full routing matrix in [docs/skill-selection.md](docs/skill-selection.md).)*
+- **8 Animation Styles** *(choose 1 primary + optional secondary + `subtle` / `balanced` / `expressive`, or `"Surprise me"`)*:
+  1. Apple-inspired Fluid Motion · 2. Cinematic Scroll Storytelling · 3. Playful & Expressive · 4. Editorial & Kinetic Typography · 5. Minimal & Subtle · 6. 3D & Immersive *(opt-in)* · 7. Functional Micro-interactions · 8. No Motion / Reduced Motion. System `prefers-reduced-motion: reduce` is always honored.
 
 ---
 
-## Color Preference & Screenshot Palette Workflows
-
-### Mandatory Color-Preference Workflow
-Agents never assume you want purple, blue, or black/white. Accept named colors (`emerald green`), HEX, RGB, multi-color brand inputs, mood directions, or a screenshot. [color-intelligence](skills/color-intelligence/SKILL.md) calculates **>= 3 distinct coordinated palettes**, renders a **visual UI preview** (buttons, cards, text, borders, inputs, focus rings—never just hex lists), verifies contrast via `python tools/check-contrast.py`, and emits framework-native semantic tokens (`:root` CSS / Tailwind / SCSS).
-
-### Offline Screenshot-to-Palette Workflow
-Upload or point to a local screenshot without manually typing hex codes. [screenshot-to-design-system](skills/screenshot-to-design-system/SKILL.md) inspects the image locally (with offline k-means fallback `python tools/extract-palette.py <image>`—never uploading private screenshots externally), separates UI chrome from photography, and asks you to choose:
-- **A**: Extract **only** the color palette (layout, typography, and branding stay 100% original)
-- **B**: Extract colors **and** broader design language
-- **C**: Reconstruct the reference layout & structure using your own real content
-
----
-
-## Installation & Quickstart
+## Installation & Verification
 
 ```bash
 git clone https://github.com/Hamza9238/design-and-animation-skills.git
 cd design-and-animation-skills
 
-# Verify repository integrity & run automated tool tests
+# Verify repository integrity & run automated tests
 python tools/validate-project.py
-pytest -v
+python -m pytest -v
 
-# Try the included Python CLI tools
+# Try the included local CLI helpers
 python tools/check-contrast.py --fg "#0F6B52" --bg "#F7F5F0"
 python tools/inspect-frontend.py --path .
+python tools/design-profile.py show --path .
 ```
 
-Copy `skills/*` (or any single skill folder) into your editor's Agent Skills directory:
-- **Claude Code**: `.claude/skills/`
-- **Cursor**: `.cursor/skills/`
-- **Windsurf**: `.windsurf/skills/`
-- **OpenAI Codex**: `.agents/skills/` + `AGENTS.md`
-- **VS Code Agent Mode**: `.github/skills/` or `.agents/skills/`
+Copy `skills/*` (or any single skill folder) into your editor's skills directory (`.claude/skills/`, `.cursor/skills/`, `.windsurf/skills/`, `.agents/skills/`, or `.github/skills/`).
 
-Full cross-editor instructions live in [docs/installation.md](docs/installation.md), daily workflows in [docs/usage.md](docs/usage.md), and stack guides in [docs/integrations.md](docs/integrations.md).
+### Documentation Index
 
----
-
-## Concrete Examples & Evaluations
-
-- **Worked Design Briefs**: [fintech-analytics-brief.md](examples/design-briefs/fintech-analytics-brief.md) · [editorial-studio-brief.md](examples/design-briefs/editorial-studio-brief.md)
-- **Color Palettes + HTML Visual Preview**: [emerald-green-palettes.md](examples/color-palettes/emerald-green-palettes.md)
-- **Motion Plans & Production Code**: [motion-plans-and-snippets.md](examples/animation-patterns/motion-plans-and-snippets.md)
-- **Anti-AI-Slop Comparisons**: [anti-ai-slop-comparisons.md](examples/good-vs-bad/anti-ai-slop-comparisons.md)
-- **10-Scenario Evaluation Suite**: [evals/README.md](evals/README.md)
+- **Beginners**: [2-Minute Quick Start](docs/quick-start.md) · [Command Reference](docs/commands.md) · [Troubleshooting](docs/troubleshooting.md)
+- **Setup & Daily Use**: [Installation](docs/installation.md) · [Usage Guide](docs/usage.md) · [Framework Integrations](docs/integrations.md)
+- **System Design**: [Architecture](docs/architecture.md) · [21-Type Skill Selection](docs/skill-selection.md) · [Evaluation Suite](evals/README.md)
+- **Examples**: [Design Briefs](examples/design-briefs/fintech-analytics-brief.md) · [`.design/` Profile Sample](examples/design-profiles/README.md) · [Emerald Palettes + Preview](examples/color-palettes/emerald-green-palettes.md) · [Motion Patterns](examples/animation-patterns/motion-plans-and-snippets.md) · [Anti-AI-Slop Comparisons](examples/good-vs-bad/anti-ai-slop-comparisons.md)
 
 ---
 
-## Compatibility & Known Limitations
+## Attribution, Limitations & Contributing
 
-- **Framework-Independent**: Works with React, Next.js, Vue, Nuxt, SvelteKit, Astro, Angular, Laravel Blade, Django/Rails templates, and vanilla HTML/CSS/JS.
-- **Browser QA Runtime**: Real-browser visual QA (`frontend-visual-qa`) requires Playwright or a browser automation runtime in the target environment. When unavailable, agents must run static contrast/build checks and state honestly that live pixel QA was not executed.
-- **Motion Profiling**: Frame-rate verification requires Chrome DevTools or Playwright profiling; agents never claim 60fps without actual measurements.
-- **Optional Python Dependencies**: `tools/extract-palette.py` requires `pillow` + `numpy`; `tools/validate-project.py` requires `pyyaml`; `tools/check-contrast.py` and `tools/inspect-frontend.py` use Python 3 standard library only.
-
----
-
-## Attribution & Contributing
-
-- **Upstream Sources & Licenses**: Every researched upstream repository and documentation reference (A–J) is credited with its exact license and adopted principles in [SOURCES.md](SOURCES.md).
-- **Contributing**: See [CONTRIBUTING.md](CONTRIBUTING.md) and run `python tools/validate-project.py` + `pytest -v` before opening a pull request.
+- **Upstream Sources & Licenses**: All 10 researched upstream repositories and official docs (A–J) are credited in [SOURCES.md](SOURCES.md).
+- **Known Limitations**: Real-browser visual QA requires Playwright/browser automation; FPS claims require real profiling; `extract-palette.py` uses `pillow` + `numpy`, `validate-project.py` uses `pyyaml` (the other 3 CLI tools use Python stdlib only). See [docs/troubleshooting.md](docs/troubleshooting.md).
+- **Contributing**: See [CONTRIBUTING.md](CONTRIBUTING.md).
 - **License**: [MIT](LICENSE)
