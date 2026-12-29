@@ -35,11 +35,12 @@ metadata:
 12. **Capture fresh screenshots** across affected viewports and states.
 13. **Repeat** until all objective gates pass and visual craft meets the rubric.
 
-## Honest Verification Rules (Non-Negotiable)
+## Honest Verification & Plain-English Review Summary (Non-Negotiable)
 
+- **Show meaningful problems and concrete fixes**: Summarize QA findings in plain language anyone can understand (e.g., *"Mobile navigation overlapped the hero headline at 390px → converted to a compact single-row bar with slide-over menu"* and *"Muted subtitle text had 2.9:1 contrast → darkened to 5.4:1 for easy reading"*), rather than dumping raw DOM logs.
 - **Never claim 60fps** without actual frame-timing/DevTools Performance measurement.
 - **Never claim WCAG compliance** without running `python tools/check-contrast.py` and real keyboard/DOM accessibility checks (e.g., axe-core / Lighthouse / Playwright accessibility snapshot).
-- **Never fake a browser review**: If no browser runtime or local server can run in the current environment, explicitly report what static checks ran (contrast script, build, unit tests) and state that real-browser visual QA remains pending.
+- **Never fake a browser review**: If no browser runtime or local server can run in the current environment, explicitly report what static checks ran (contrast script, build, unit tests) and state honestly that real-browser visual QA was not performed.
 - **Run existing project test suites** (unit, lint, typecheck, e2e) whenever present and report real pass/fail output.
 
 ## Reference Files (Load On Demand)

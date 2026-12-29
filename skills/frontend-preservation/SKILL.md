@@ -9,9 +9,9 @@ metadata:
   category: safety
 ---
 
-# Frontend Preservation (Non-Negotiable)
+# Frontend Preservation (Non-Negotiable — ON by Default)
 
-When redesigning, polishing, or animating an existing repository, **NEVER modify the backend**. Visual polish must never destroy working functionality or alter server-side contracts.
+**Frontend Preservation Mode is ALWAYS enabled by default on every existing project**—users never have to ask for it or remember a flag. When redesigning, polishing, or animating an existing repository, **NEVER modify the backend**. Visual polish must never destroy working functionality or alter server-side contracts.
 
 ## Mandatory 6-Step Pre-Change Audit
 
