@@ -32,9 +32,9 @@ def test_validate_project_passes() -> None:
     assert payload["stats"]["skills"] == 15
     assert payload["stats"]["styles"] == 10
     assert payload["stats"]["patterns"] == 9
-    assert payload["stats"]["tools"] == 4
-    assert payload["stats"]["evals"] >= 10
-    assert payload["stats"]["docs"] == 5
+    assert payload["stats"]["tools"] == 5
+    assert payload["stats"]["evals"] >= 11
+    assert payload["stats"]["docs"] == 8
 
 
 def test_check_contrast_exact_ratios_and_suggestion(tmp_path: Path) -> None:
@@ -184,3 +184,87 @@ def test_inspect_frontend_separates_frontend_and_prohibited_backend(tmp_path: Pa
     ):
         assert forbidden in prohibited, f"Expected {forbidden} to be classified prohibited_backend"
         assert forbidden not in safe
+
+    # Verify .design/ profile detection is reported as False before init
+    assert report["design_profile"]["exists"] is False
+
+
+def test_design_profile_persistence_overwrite_guard_and_inspect(tmp_path: Path) -> None:
+    # 1. Show fails cleanly when no .design/ profile exists
+    missing = run_tool("design-profile.py", "show", "--path", str(tmp_path), "--json")
+    assert missing.returncode == 1
+    assert json.loads(missing.stdout)["exists"] is False
+
+    # 2. Init creates .design/profile.json and .design/tokens.css
+    init_proc = run_tool(
+        "design-profile.py",
+        "init",
+        "--path",
+        str(tmp_path),
+        "--name",
+        "Botanical Roasters",
+        "--direction",
+        "editorial",
+        "--primary",
+        "#0F6B52",
+        "--animation",
+        "Apple-inspired Fluid Motion",
+        "--intensity",
+        "subtle",
+        "--json",
+    )
+    assert init_proc.returncode == 0, init_proc.stderr
+    init_data = json.loads(init_proc.stdout)
+    assert init_data["saved"] is True
+    assert (tmp_path / ".design" / "profile.json").is_file()
+    assert (tmp_path / ".design" / "tokens.css").is_file()
+
+    # 3. Exported tokens pass WCAG contrast verification
+    contrast_proc = run_tool("check-contrast.py", "--css", str(tmp_path / ".design" / "tokens.css"), "--json")
+    assert contrast_proc.returncode == 0, contrast_proc.stdout
+
+    # 4. Overwrite guard MUST refuse silent overwrite (exit code 2)
+    blocked = run_tool(
+        "design-profile.py",
+        "init",
+        "--path",
+        str(tmp_path),
+        "--name",
+        "Overwritten Accidentally",
+        "--direction",
+        "brutalist",
+        "--json",
+    )
+    assert blocked.returncode == 2
+    blocked_data = json.loads(blocked.stdout)
+    assert blocked_data["saved"] is False
+    assert blocked_data["requires_approval"] is True
+
+    # Confirm original profile is intact
+    show_proc = run_tool("design-profile.py", "show", "--path", str(tmp_path), "--json")
+    assert show_proc.returncode == 0
+    assert json.loads(show_proc.stdout)["profile"]["projectName"] == "Botanical Roasters"
+
+    # 5. inspect-frontend.py detects the saved .design/ profile automatically
+    inspect_proc = run_tool("inspect-frontend.py", "--path", str(tmp_path), "--json")
+    assert inspect_proc.returncode == 0
+    dp = json.loads(inspect_proc.stdout)["design_profile"]
+    assert dp["exists"] is True
+    assert dp["projectName"] == "Botanical Roasters"
+    assert dp["visualDirection"] == "editorial"
+
+    # 6. Approved overwrite succeeds when --approve-overwrite is explicitly passed
+    updated = run_tool(
+        "design-profile.py",
+        "init",
+        "--path",
+        str(tmp_path),
+        "--name",
+        "Botanical Roasters v2",
+        "--direction",
+        "minimal",
+        "--approve-overwrite",
+        "--json",
+    )
+    assert updated.returncode == 0
+    assert json.loads(updated.stdout)["profile"]["visualDirection"] == "minimal"
