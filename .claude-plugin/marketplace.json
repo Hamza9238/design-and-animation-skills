@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "premium-frontend-design-marketplace",
+  "owner": {
+    "name": "Hamza9238",
+    "url": "https://github.com/Hamza9238/design-and-animation-skills"
+  },
+  "plugins": [
+    {
+      "name": "premium-frontend-design",
+      "description": "Premium Frontend Design & Motion Intelligence — 15 modular skills, 10 slash commands, .design/ profiles, visual palette previews, feel-first animations, and strict frontend-only preservation.",
+      "source": "./"
+    }
+  ]
+}

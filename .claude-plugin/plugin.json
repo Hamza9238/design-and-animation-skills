@@ -1,0 +1,24 @@
+{
+  "name": "premium-frontend-design",
+  "displayName": "Premium Frontend Design & Motion Intelligence",
+  "version": "1.2.0",
+  "description": "15 modular Agent Skills, 10 slash commands, 10 style presets, 9 UI patterns, and verification tools for distinctive, responsive, accessible, frontend-only UI and animation engineering.",
+  "author": {
+    "name": "Hamza9238",
+    "url": "https://github.com/Hamza9238/design-and-animation-skills"
+  },
+  "homepage": "https://github.com/Hamza9238/design-and-animation-skills",
+  "repository": "https://github.com/Hamza9238/design-and-animation-skills",
+  "license": "MIT",
+  "keywords": [
+    "frontend-design",
+    "ui-ux",
+    "animation",
+    "motion",
+    "design-systems",
+    "color-palette",
+    "accessibility",
+    "visual-qa",
+    "anti-ai-slop"
+  ]
+}
