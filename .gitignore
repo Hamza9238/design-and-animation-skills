@@ -12,3 +12,7 @@ Thumbs.db
 *.log
 .env
 .env.*
+dist/
+extensions/vscode/bundle/
+*.vsix
+
