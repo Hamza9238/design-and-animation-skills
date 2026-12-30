@@ -1,0 +1,16 @@
+{
+  "name": "premium-frontend-design",
+  "displayName": "Premium Frontend Design & Motion Intelligence",
+  "description": "Complete frontend design, visual palette previews, screenshot extraction, feel-first animation choreography, accessibility, and browser visual QA plugin with default-on backend preservation.",
+  "version": "1.2.0",
+  "author": {
+    "name": "Hamza9238",
+    "url": "https://github.com/Hamza9238/design-and-animation-skills"
+  },
+  "repository": "https://github.com/Hamza9238/design-and-animation-skills",
+  "license": "MIT",
+  "logo": "./assets/logo.svg",
+  "rules": "./editors/cursor/rules/",
+  "skills": "./skills/",
+  "commands": "./commands/"
+}

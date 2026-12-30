@@ -1,0 +1,12 @@
+{
+  "name": "premium-frontend-design",
+  "version": "1.2.0",
+  "description": "Premium Frontend Design & Motion Intelligence extension for Gemini CLI — 15 modular UI/UX and animation skills, local WCAG contrast and palette tools, .design/ profiles, and strict frontend-only preservation.",
+  "contextFileName": "GEMINI.md",
+  "mcpServers": {
+    "premium-frontend-design-tools": {
+      "command": "python",
+      "args": ["${extensionPath}${/}mcp${/}server.py"]
+    }
+  }
+}
