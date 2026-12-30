@@ -1,0 +1,58 @@
+{
+  "name": "premium-frontend-design-skills",
+  "version": "1.2.0",
+  "description": "Universal plugin, VS Code extension, MCP server, and 15 modular Agent Skills for distinctive frontend design, color intelligence, feel-first animations, and visual QA.",
+  "license": "MIT",
+  "author": "Hamza9238",
+  "homepage": "https://github.com/Hamza9238/design-and-animation-skills#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Hamza9238/design-and-animation-skills.git"
+  },
+  "bin": {
+    "design-skills": "./bin/install.mjs",
+    "premium-frontend-design": "./bin/install.mjs"
+  },
+  "keywords": [
+    "agent-skills",
+    "agentskills",
+    "claude-code-plugin",
+    "cursor-plugin",
+    "vscode-extension",
+    "windsurf",
+    "copilot",
+    "codex",
+    "mcp",
+    "frontend-design",
+    "animation",
+    "ui-ux"
+  ],
+  "files": [
+    "AGENTS.md",
+    "GEMINI.md",
+    "LICENSE",
+    "README.md",
+    "SOURCES.md",
+    "plugin.json",
+    "gemini-extension.json",
+    ".claude-plugin/",
+    ".cursor-plugin/",
+    ".mcp.json",
+    "assets/",
+    "bin/",
+    "commands/",
+    "editors/",
+    "mcp/",
+    "patterns/",
+    "rules/",
+    "skills/",
+    "styles/",
+    "tools/"
+  ],
+  "scripts": {
+    "install:editor": "node bin/install.mjs",
+    "validate": "python tools/validate-project.py",
+    "test": "python -m pytest -v",
+    "build:vsix": "python extensions/vscode/scripts/build-vsix.py"
+  }
+}
