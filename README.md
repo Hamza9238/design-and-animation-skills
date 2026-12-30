@@ -1,6 +1,6 @@
 # Premium Frontend Design & Motion Intelligence
 
-An open-source, framework-independent collection of **15 modular AI Agent Skills**, **10 visual style presets**, **9 reusable UI pattern blueprints**, **5 Python verification & profile utilities**, and an **11-scenario evaluation suite** that turns AI coding agents into a complete frontend design, motion, and visual QA team—**while keeping backend code strictly untouched**.
+An open-source, framework-independent **multi-editor plugin, VS Code / OpenVSX extension, zero-dependency MCP server, and 15 modular AI Agent Skills** package (plus 10 slash commands, 10 style presets, 9 UI patterns, 6 Python CLI utilities, and 11 evaluations) that turns AI coding agents into a complete frontend design, motion, and visual QA team—**while keeping backend code strictly untouched**.
 
 Built for **everyone**:
 - **New to frontend design or animation libraries?** Just say what you want in plain English (*"Build me a beautiful website"*, *"Make my dashboard look premium"*, *"Add Apple-style animations"*, or *"Surprise me"*). You pick from visual previews while the orchestrator handles tokens, layouts, responsive breakpoints, and animation libraries automatically. → Start with the [2-Minute Quick Start](docs/quick-start.md).
@@ -52,20 +52,25 @@ Built on the open **Agent Skills specification** (`agentskills.io`) with strict 
 
 ```text
 .
-├── README.md                 # Overview, beginner quickstart, and architecture map
-├── AGENTS.md                 # Cross-editor entry rules, Frontend Preservation, and skill map
-├── SOURCES.md                # Full attribution & licenses for all 10 upstream sources
-├── LICENSE                   # MIT License (+ Apache-2.0 third-party notice)
-├── CONTRIBUTING.md           # Contribution & Agent Skills spec guide
-├── CHANGELOG.md              # Release history
+├── README.md                 # Overview, beginner quickstart, plugins & architecture map
+├── AGENTS.md / GEMINI.md     # Cross-editor entry rules, Frontend Preservation, and skill map
+├── plugin.json               # Antigravity native plugin manifest (+ rules/AGENTS.md & assets/logo.svg)
+├── .claude-plugin/           # Claude Code plugin & marketplace manifests
+├── .cursor-plugin/           # Cursor native plugin manifest
+├── gemini-extension.json     # Gemini CLI native extension manifest
+├── package.json / bin/       # npm / npx zero-dependency CLI installer (install.sh / install.ps1)
+├── extensions/vscode/        # Real VS Code / OpenVSX extension (.vsix + Copilot languageModelTools)
+├── mcp/                      # Zero-dependency stdio MCP server (works in every MCP-capable editor)
+├── commands/                 # 10 native slash commands (/design, /redesign, /animate, /palette, ...)
+├── editors/                  # Native adapters for Cursor, Windsurf, Copilot, Cline, Roo, JetBrains, Zed, OpenCode, Neovim
 ├── skills/                   # 15 independently reusable Agent Skills (SKILL.md + references/)
 ├── styles/                   # 10 visual presets (hand-drawn & immersive strictly opt-in)
 ├── patterns/                 # 9 reusable UI & interaction blueprints
-├── tools/                    # 5 Python CLI tools (contrast, palette, inspect, design-profile, validator)
+├── tools/                    # 6 Python CLI tools (contrast, palette, inspect, design-profile, install-editor, validator)
 ├── evals/                    # 11 structured evaluation scenarios across 6 categories
 ├── examples/                 # Design briefs, .design/ profile sample, emerald palettes, motion, good vs bad
 ├── tests/                    # Automated pytest verification suite
-└── docs/                     # Quick Start, Commands, Troubleshooting, Install, Usage, Architecture, Integrations
+└── docs/                     # Quick Start, Plugins & Extensions, Commands, Troubleshooting, Architecture
 ```
 
 ---
@@ -100,29 +105,36 @@ Built on the open **Agent Skills specification** (`agentskills.io`) with strict 
 
 ---
 
-## Installation & Verification
+## Install as a Plugin or Extension (All Code Editors)
+
+Works natively across **VS Code, GitHub Copilot, Cursor, Windsurf, Claude Code, Antigravity, OpenAI Codex, Gemini CLI, JetBrains (Junie & AI Assistant), Cline, Roo Code, Zed, OpenCode, Neovim, VSCodium, Trae, and Kiro** — see [docs/plugins-and-extensions.md](docs/plugins-and-extensions.md) for the complete matrix.
 
 ```bash
 git clone https://github.com/Hamza9238/design-and-animation-skills.git
 cd design-and-animation-skills
 
-# Verify repository integrity & run automated tests
+# 1. Universal 1-command installer (auto-detects editor, or pick: vscode, cursor, windsurf, claude-code, antigravity, codex, jetbrains, zed, cline, roo-code, opencode, neovim, all)
+python tools/install-editor.py --editor auto --target /path/to/your-project --with-mcp
+
+# 2. Build & install the real VS Code / OpenVSX extension (.vsix — no Node required!)
+python extensions/vscode/scripts/build-vsix.py
+code --install-extension dist/premium-frontend-design-skills-1.2.0.vsix
+
+# 3. Or install natively via Claude Code Marketplace / Vercel skills / npx:
+#    Claude Code: /plugin marketplace add Hamza9238/design-and-animation-skills
+#    Agent Skills: npx skills add Hamza9238/design-and-animation-skills
+#    Node CLI:     npx github:Hamza9238/design-and-animation-skills --editor auto --target .
+
+# Verify repository integrity & run all automated tests (tools, MCP server, installer, VSIX builder)
 python tools/validate-project.py
 python -m pytest -v
-
-# Try the included local CLI helpers
-python tools/check-contrast.py --fg "#0F6B52" --bg "#F7F5F0"
-python tools/inspect-frontend.py --path .
-python tools/design-profile.py show --path .
 ```
-
-Copy `skills/*` (or any single skill folder) into your editor's skills directory (`.claude/skills/`, `.cursor/skills/`, `.windsurf/skills/`, `.agents/skills/`, or `.github/skills/`).
 
 ### Documentation Index
 
 - **Beginners**: [2-Minute Quick Start](docs/quick-start.md) · [Command Reference](docs/commands.md) · [Troubleshooting](docs/troubleshooting.md)
-- **Setup & Daily Use**: [Installation](docs/installation.md) · [Usage Guide](docs/usage.md) · [Framework Integrations](docs/integrations.md)
-- **System Design**: [Architecture](docs/architecture.md) · [21-Type Skill Selection](docs/skill-selection.md) · [Evaluation Suite](evals/README.md)
+- **Plugins, Extensions & Setup**: [Plugins & Extensions (All Editors)](docs/plugins-and-extensions.md) · [Installation](docs/installation.md) · [Usage Guide](docs/usage.md) · [Framework Integrations](docs/integrations.md)
+- **System Design**: [Architecture](docs/architecture.md) · [21-Type Skill Selection](docs/skill-selection.md) · [Evaluation Suite](evals/README.md) · [MCP Server](mcp/README.md) · [VS Code Extension](extensions/vscode/README.md)
 - **Examples**: [Design Briefs](examples/design-briefs/fintech-analytics-brief.md) · [`.design/` Profile Sample](examples/design-profiles/README.md) · [Emerald Palettes + Preview](examples/color-palettes/emerald-green-palettes.md) · [Motion Patterns](examples/animation-patterns/motion-plans-and-snippets.md) · [Anti-AI-Slop Comparisons](examples/good-vs-bad/anti-ai-slop-comparisons.md)
 
 ---

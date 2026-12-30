@@ -2,6 +2,26 @@
 
 All notable changes to `premium-frontend-design-skills` are documented in this file following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and Semantic Versioning.
 
+## [1.2.0] - 2026-12-30
+
+### Added
+- **Multi-Editor Native Plugin Packaging**:
+  - **Antigravity Plugin**: `plugin.json`, `assets/logo.svg`, and `rules/AGENTS.md`.
+  - **Claude Code Plugin & Marketplace**: `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, `.mcp.json`, and 10 native slash commands under `commands/`.
+  - **Cursor Plugin**: `.cursor-plugin/plugin.json` + `editors/cursor/rules/frontend-design-orchestrator.mdc`.
+  - **Gemini CLI Extension**: `gemini-extension.json` + `GEMINI.md`.
+  - **npm / `npx` CLI Package**: `package.json` + zero-dependency `bin/install.mjs`.
+- **Real VS Code / OpenVSX Extension (`extensions/vscode/`)**:
+  - Complete `package.json`, zero-dependency `extension.js`, `README.md`, crisp `icon.png`, and pure-Python OPC `.vsix` builder (`extensions/vscode/scripts/build-vsix.py`).
+  - Command Palette wizards for Workspace Setup, Quick Prompts, Frontend/Backend Boundary Inspection, WCAG 2.2 Contrast Checking, and Safe `.design/` Profile creation, plus native GitHub Copilot `languageModelTools`.
+- **Adapters for All Code Editors (`editors/`)**:
+  - Native rules/configs for Cursor, Windsurf, VS Code Copilot, Cline, Roo Code, JetBrains (Junie & AI Assistant), Zed, OpenCode, and Neovim (`avante.nvim` / `codecompanion.nvim`).
+- **Universal Stdio MCP Server (`mcp/server.py`)**:
+  - Zero-dependency Python JSON-RPC 2.0 MCP server exposing `check_contrast`, `inspect_frontend`, `manage_design_profile`, `extract_palette`, `list_skills_and_commands`, `load_skill`, all 10 quick-command prompts, and 15 skill resources to every MCP-compatible editor.
+- **Universal Installer & Verification**:
+  - Added `tools/install-editor.py`, `bin/install.mjs`, `install.sh`, and `install.ps1` supporting 13 editors (`project` & `global` scopes, `--with-mcp`, `--dry-run`).
+  - Added `docs/plugins-and-extensions.md`, upgraded `tools/validate-project.py` to validate all 8 JSON manifests + 10 commands + extra Python modules, and added 3 new `pytest` tests verifying the installer, live MCP server stdio protocol, and `.vsix` builder.
+
 ## [1.1.0] - 2026-12-29
 
 ### Added
