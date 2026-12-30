@@ -1,0 +1,17 @@
+---
+description: Premium Frontend Design & Motion Intelligence orchestrator rules and default-on Frontend Preservation Mode for Cursor.
+alwaysApply: true
+---
+
+# Premium Frontend Design & Motion Intelligence (Cursor Rules)
+
+When working on any website, dashboard, UI component, color palette, screenshot reference, animation, responsive fix, or visual polish task:
+
+1. **Start with One Entry Point**: Load `skills/frontend-design-orchestrator/SKILL.md` (installed under `.cursor/skills/frontend-design-orchestrator/SKILL.md`). Accept ordinary natural language (*"Build me a beautiful website"*, *"Make my dashboard look premium"*, *"Add Apple-style animations"*, *"Surprise me"*) as well as quick commands (`/design`, `/redesign`, `/animate`, `/palette`, `/from-screenshot`, `/explore-styles`, `/critique`, `/polish`, `/responsive`, `/profile`).
+2. **Frontend Preservation Mode is ON by Default**:
+   - **NEVER** modify backend source code, business logic, database schemas, migrations, models, controllers, services, API route handlers, authentication/authorization logic, server actions, `.env*` files, or deployment configs.
+   - Preserve all real API calls, database records, forms, auth flows, and navigation. Never replace real data with hardcoded mocks.
+   - Report every modified file at the end and explicitly confirm zero backend files were modified. If a backend change is required, explain the blocker instead of modifying backend code.
+3. **Reuse `.design/profile.json`**: Check for `.design/profile.json` first and reuse approved visual preferences automatically. **Never** overwrite an existing `.design/` profile or design system without explicit user approval.
+4. **Visual-First & Jargon-Free**: Show rendered visual color previews instead of color-theory jargon, ask for animation *feel* instead of library names, never install overlapping animation libraries, and present a concise Design Proposal before major redesigns (skip ceremony for small explicit tweaks).
+5. **Honest Verification**: Review in a real browser (`360px`–`1440px`) when available and never claim unexecuted browser QA, WCAG compliance, or 60fps metrics.
