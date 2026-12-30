@@ -82,6 +82,7 @@ EXPECTED_TOOLS = {
     "check-contrast.py",
     "inspect-frontend.py",
     "design-profile.py",
+    "install-editor.py",
     "validate-project.py",
 }
 
@@ -89,12 +90,55 @@ EXPECTED_DOCS = {
     "quick-start.md",
     "commands.md",
     "troubleshooting.md",
+    "plugins-and-extensions.md",
     "installation.md",
     "usage.md",
     "architecture.md",
     "skill-selection.md",
     "integrations.md",
 }
+
+EXPECTED_COMMANDS = {
+    "design.md",
+    "redesign.md",
+    "animate.md",
+    "palette.md",
+    "from-screenshot.md",
+    "explore-styles.md",
+    "critique.md",
+    "polish.md",
+    "responsive.md",
+    "profile.md",
+}
+
+ANTIGRAVITY_PLUGIN_KEYS = {
+    "name",
+    "displayName",
+    "version",
+    "description",
+    "logo",
+    "suggestedPrompts",
+    "author",
+    "homepage",
+    "repository",
+    "disabled",
+}
+
+REQUIRED_JSON_MANIFESTS = [
+    "plugin.json",
+    ".claude-plugin/plugin.json",
+    ".claude-plugin/marketplace.json",
+    ".cursor-plugin/plugin.json",
+    "gemini-extension.json",
+    ".mcp.json",
+    "package.json",
+    "extensions/vscode/package.json",
+]
+
+EXTRA_PYTHON_FILES = [
+    "mcp/server.py",
+    "extensions/vscode/scripts/build-vsix.py",
+]
 
 REQUIRED_TOP_LEVEL = [
     "README.md",
@@ -301,6 +345,51 @@ def validate_repo(root: Path) -> Dict[str, object]:
         for url in REQUIRED_UPSTREAM_URLS:
             if url not in sources_text:
                 errors.append(f"SOURCES.md missing upstream attribution URL: {url}")
+
+    # 11. Slash commands in commands/
+    commands_dir = root / "commands"
+    found_commands = {p.name for p in commands_dir.glob("*.md")} if commands_dir.is_dir() else set()
+    missing_commands = sorted(EXPECTED_COMMANDS - found_commands)
+    if missing_commands:
+        errors.append(f"Missing expected slash commands: {', '.join(missing_commands)}")
+    stats["commands"] = len(found_commands)
+
+    # 12. Plugin, extension & MCP JSON manifests
+    valid_manifests = 0
+    for rel_manifest in REQUIRED_JSON_MANIFESTS:
+        mpath = root / rel_manifest
+        if not mpath.is_file():
+            errors.append(f"Missing required plugin/extension manifest: {rel_manifest}")
+            continue
+        try:
+            parsed = json.loads(mpath.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as exc:
+            errors.append(f"Invalid JSON in {rel_manifest}: {exc}")
+            continue
+        if not isinstance(parsed, dict):
+            errors.append(f"Manifest must be a JSON object: {rel_manifest}")
+            continue
+        valid_manifests += 1
+
+        if rel_manifest == "plugin.json":
+            unknown = sorted(set(parsed.keys()) - ANTIGRAVITY_PLUGIN_KEYS)
+            if unknown:
+                errors.append(f"plugin.json contains unsupported top-level key(s): {', '.join(unknown)}")
+            logo_rel = parsed.get("logo")
+            if isinstance(logo_rel, str) and not (root / logo_rel).is_file():
+                errors.append(f"plugin.json logo path does not exist: {logo_rel}")
+    stats["manifests"] = valid_manifests
+
+    # 13. Extra Python scripts (MCP server & VSIX packager) syntax check
+    for rel_py in EXTRA_PYTHON_FILES:
+        py_path = root / rel_py
+        if not py_path.is_file():
+            errors.append(f"Missing expected Python module: {rel_py}")
+            continue
+        try:
+            ast.parse(py_path.read_text(encoding="utf-8"), filename=str(py_path))
+        except SyntaxError as exc:
+            errors.append(f"Python syntax error in {rel_py}: {exc}")
 
     return {"valid": len(errors) == 0, "stats": stats, "errors": errors}
 

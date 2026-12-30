@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import subprocess
 import sys
+import zipfile
 from pathlib import Path
 
 from PIL import Image, ImageDraw
@@ -32,9 +33,11 @@ def test_validate_project_passes() -> None:
     assert payload["stats"]["skills"] == 15
     assert payload["stats"]["styles"] == 10
     assert payload["stats"]["patterns"] == 9
-    assert payload["stats"]["tools"] == 5
+    assert payload["stats"]["tools"] == 6
     assert payload["stats"]["evals"] >= 11
-    assert payload["stats"]["docs"] == 8
+    assert payload["stats"]["docs"] == 9
+    assert payload["stats"]["commands"] == 10
+    assert payload["stats"]["manifests"] == 8
 
 
 def test_check_contrast_exact_ratios_and_suggestion(tmp_path: Path) -> None:
@@ -268,3 +271,149 @@ def test_design_profile_persistence_overwrite_guard_and_inspect(tmp_path: Path) 
     )
     assert updated.returncode == 0
     assert json.loads(updated.stdout)["profile"]["visualDirection"] == "minimal"
+
+
+def test_install_editor_supports_all_editors_and_mcp(tmp_path: Path) -> None:
+    proj = tmp_path / "sample-project"
+    proj.mkdir()
+    # Pre-create AGENTS.md to verify non-destructive safety without --force
+    existing_agents = proj / "AGENTS.md"
+    existing_agents.write_text("# Custom User Agents\n", encoding="utf-8")
+
+    proc = run_tool(
+        "install-editor.py",
+        "--editor",
+        "all",
+        "--target",
+        str(proj),
+        "--with-mcp",
+        "--json",
+    )
+    assert proc.returncode == 0, proc.stderr
+    report = json.loads(proc.stdout)
+    assert len(report["editors"]) == 13
+    assert str(existing_agents.resolve()) in report["skipped_existing"]
+    assert existing_agents.read_text(encoding="utf-8") == "# Custom User Agents\n"
+
+    # Verify key adapter paths for all major editor families
+    expected_paths = [
+        ".github/skills/frontend-design-orchestrator/SKILL.md",
+        ".github/copilot-instructions.md",
+        ".vscode/mcp.json",
+        ".cursor/skills/frontend-design-orchestrator/SKILL.md",
+        ".cursor/rules/frontend-design-orchestrator.mdc",
+        ".cursor/commands/design.md",
+        ".cursor/mcp.json",
+        ".windsurf/skills/frontend-design-orchestrator/SKILL.md",
+        ".windsurf/rules/frontend-design-orchestrator.md",
+        ".claude/skills/frontend-design-orchestrator/SKILL.md",
+        ".claude/commands/polish.md",
+        ".mcp.json",
+        ".agents/plugins/premium-frontend-design/plugin.json",
+        ".agents/skills/color-intelligence/SKILL.md",
+        ".gemini/skills/animation-director/SKILL.md",
+        ".clinerules/frontend-design-orchestrator.md",
+        ".roo/rules/frontend-design-orchestrator.md",
+        ".junie/guidelines.md",
+        ".aiassistant/rules/frontend-design.md",
+        ".rules",
+        "opencode.jsonc",
+        ".nvim-design-skills.lua",
+    ]
+    for rel in expected_paths:
+        assert (proj / rel).is_file(), f"Missing installed editor file: {rel}"
+
+    # Verify global Antigravity plugin install into temp home directory
+    fake_home = tmp_path / "fake-home"
+    fake_home.mkdir()
+    glob_proc = run_tool(
+        "install-editor.py",
+        "--editor",
+        "antigravity",
+        "--scope",
+        "global",
+        "--home-dir",
+        str(fake_home),
+        "--json",
+    )
+    assert glob_proc.returncode == 0, glob_proc.stderr
+    ag_plugin = fake_home / ".gemini" / "config" / "plugins" / "premium-frontend-design"
+    assert (ag_plugin / "plugin.json").is_file()
+    assert (ag_plugin / "assets" / "logo.svg").is_file()
+    assert (ag_plugin / "rules" / "AGENTS.md").is_file()
+    assert (ag_plugin / "skills" / "frontend-design-orchestrator" / "SKILL.md").is_file()
+
+
+def test_mcp_server_stdio_jsonrpc_protocol() -> None:
+    requests = [
+        {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2024-11-05"}},
+        {"jsonrpc": "2.0", "method": "notifications/initialized"},
+        {"jsonrpc": "2.0", "id": 2, "method": "tools/list"},
+        {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "method": "tools/call",
+            "params": {"name": "check_contrast", "arguments": {"fg": "#0F6B52", "bg": "#F7F5F0"}},
+        },
+        {
+            "jsonrpc": "2.0",
+            "id": 4,
+            "method": "tools/call",
+            "params": {"name": "load_skill", "arguments": {"kind": "skill", "name": "design-discovery"}},
+        },
+        {"jsonrpc": "2.0", "id": 5, "method": "prompts/list"},
+        {"jsonrpc": "2.0", "id": 6, "method": "resources/list"},
+    ]
+    stdin_payload = "\n".join(json.dumps(r) for r in requests) + "\n"
+    proc = subprocess.run(
+        [sys.executable, str(REPO_ROOT / "mcp" / "server.py")],
+        input=stdin_payload,
+        cwd=str(REPO_ROOT),
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc.returncode == 0, proc.stderr
+    responses = [json.loads(line) for line in proc.stdout.splitlines() if line.strip()]
+    by_id = {r["id"]: r for r in responses}
+
+    assert by_id[1]["result"]["serverInfo"]["name"] == "premium-frontend-design-tools"
+    tool_names = {t["name"] for t in by_id[2]["result"]["tools"]}
+    assert {"check_contrast", "inspect_frontend", "manage_design_profile", "extract_palette", "load_skill"}.issubset(tool_names)
+
+    contrast_json = json.loads(by_id[3]["result"]["content"][0]["text"])
+    assert contrast_json["passed"] is True
+    assert contrast_json["results"][0]["ratio"] >= 4.5
+
+    assert "# Design Discovery" in by_id[4]["result"]["content"][0]["text"]
+    assert len(by_id[5]["result"]["prompts"]) == 10
+    assert len(by_id[6]["result"]["resources"]) == 15
+
+
+def test_vscode_vsix_builder_produces_valid_package(tmp_path: Path) -> None:
+    out_vsix = tmp_path / "test-extension.vsix"
+    proc = subprocess.run(
+        [sys.executable, str(REPO_ROOT / "extensions" / "vscode" / "scripts" / "build-vsix.py"), "--out", str(out_vsix)],
+        cwd=str(REPO_ROOT),
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc.returncode == 0, proc.stderr
+    assert out_vsix.is_file()
+
+    with zipfile.ZipFile(out_vsix, "r") as zf:
+        names = set(zf.namelist())
+        for req in (
+            "[Content_Types].xml",
+            "extension.vsixmanifest",
+            "extension/package.json",
+            "extension/extension.js",
+            "extension/README.md",
+            "extension/icon.png",
+            "extension/LICENSE",
+            "extension/bundle/AGENTS.md",
+            "extension/bundle/skills/frontend-design-orchestrator/SKILL.md",
+            "extension/bundle/commands/design.md",
+        ):
+            assert req in names, f"Missing expected entry inside VSIX: {req}"
