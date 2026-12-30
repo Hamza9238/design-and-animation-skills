@@ -1,0 +1,15 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  // Copy into your project's opencode.jsonc (or merge into ~/.config/opencode/opencode.jsonc)
+  "instructions": [
+    "AGENTS.md",
+    ".agents/skills/frontend-design-orchestrator/SKILL.md"
+  ],
+  "mcp": {
+    "premium-frontend-design-tools": {
+      "type": "local",
+      "command": ["python", "mcp/server.py"],
+      "enabled": true
+    }
+  }
+}
