@@ -1,0 +1,21 @@
+{
+  "name": "premium-frontend-design",
+  "displayName": "Premium Frontend Design & Motion Intelligence",
+  "version": "1.2.0",
+  "description": "15 modular frontend design, color intelligence, screenshot-to-palette, animation choreography, accessibility, and visual QA skills with default-on backend preservation.",
+  "logo": "assets/logo.svg",
+  "author": {
+    "name": "Hamza9238",
+    "url": "https://github.com/Hamza9238/design-and-animation-skills"
+  },
+  "homepage": "https://github.com/Hamza9238/design-and-animation-skills",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Hamza9238/design-and-animation-skills.git"
+  },
+  "suggestedPrompts": [
+    "Build me a beautiful, distinctive website with visual color previews and smooth animations",
+    "Make my existing dashboard look premium without modifying any backend, API, or database files",
+    "Review and polish my frontend across mobile and desktop viewports and fix any visual issues"
+  ]
+}
