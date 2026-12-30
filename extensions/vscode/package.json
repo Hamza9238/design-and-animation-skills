@@ -1,0 +1,145 @@
+{
+  "name": "premium-frontend-design-skills",
+  "displayName": "Premium Frontend Design & Motion Intelligence",
+  "description": "Install and orchestrate 15 frontend design, visual color palette, feel-first animation, accessibility, and browser QA Agent Skills across VS Code, Copilot, Cursor, Windsurf, Antigravity, Claude Code, Codex, and more — with Frontend Preservation Mode ON by default.",
+  "version": "1.2.0",
+  "publisher": "hamza9238",
+  "license": "MIT",
+  "icon": "icon.png",
+  "homepage": "https://github.com/Hamza9238/design-and-animation-skills",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Hamza9238/design-and-animation-skills.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Hamza9238/design-and-animation-skills/issues"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "AI",
+    "Other",
+    "Formatters",
+    "Visualization"
+  ],
+  "keywords": [
+    "ai",
+    "agent-skills",
+    "copilot",
+    "frontend-design",
+    "ui-ux",
+    "animation",
+    "wcag",
+    "contrast",
+    "design-system",
+    "cursor",
+    "windsurf"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "designSkills.setupWorkspace",
+        "title": "Design Skills: Setup Workspace for Editor(s)"
+      },
+      {
+        "command": "designSkills.quickPrompt",
+        "title": "Design Skills: Launch Quick Command Prompt"
+      },
+      {
+        "command": "designSkills.inspectFrontend",
+        "title": "Design Skills: Inspect Frontend & Backend Boundaries"
+      },
+      {
+        "command": "designSkills.checkContrast",
+        "title": "Design Skills: Check Color Contrast (WCAG 2.2)"
+      },
+      {
+        "command": "designSkills.manageProfile",
+        "title": "Design Skills: View or Create .design Profile"
+      }
+    ],
+    "configuration": {
+      "title": "Premium Frontend Design Skills",
+      "properties": {
+        "designSkills.defaultTargetEditor": {
+          "type": "string",
+          "default": "auto",
+          "enum": [
+            "auto",
+            "vscode-copilot",
+            "cursor",
+            "windsurf",
+            "claude-code",
+            "codex",
+            "cline",
+            "roo-code",
+            "jetbrains",
+            "zed",
+            "all"
+          ],
+          "description": "Default editor target when setting up skills in a workspace."
+        },
+        "designSkills.frontendPreservationMode": {
+          "type": "boolean",
+          "default": true,
+          "description": "Keep Frontend Preservation Mode enabled by default so backend, DB, API, auth, and env files are never modified."
+        }
+      }
+    },
+    "languageModelTools": [
+      {
+        "name": "designSkills_checkContrast",
+        "displayName": "Check WCAG 2.2 Color Contrast",
+        "modelDescription": "Compute exact WCAG 2.2 contrast ratio between foreground and background HEX colors and suggest a nearest hue-preserving passing HEX color when contrast fails.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "foreground": {
+              "type": "string",
+              "description": "Foreground color in #HEX format (e.g. #0F6B52)"
+            },
+            "background": {
+              "type": "string",
+              "description": "Background color in #HEX format (e.g. #F7F5F0)"
+            },
+            "target": {
+              "type": "number",
+              "description": "Target contrast ratio (default 4.5 for AA normal text, 3.0 for large/UI)"
+            }
+          },
+          "required": [
+            "foreground",
+            "background"
+          ]
+        }
+      },
+      {
+        "name": "designSkills_inspectFrontend",
+        "displayName": "Inspect Frontend & Protected Backend Boundaries",
+        "modelDescription": "Inspect the active workspace to detect frontend framework, styling stack, installed animation libraries, .design/ profile, and strictly prohibited backend/database/API/auth files.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {}
+        }
+      },
+      {
+        "name": "designSkills_getDesignProfile",
+        "displayName": "Read .design Project Profile",
+        "modelDescription": "Read the workspace .design/profile.json if present so approved colors, typography, visual style, and animation preferences are reused automatically without overwriting.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {}
+        }
+      }
+    ]
+  },
+  "scripts": {
+    "package:python": "python scripts/build-vsix.py",
+    "package:vsce": "python scripts/build-vsix.py --sync-only && npx @vscode/vsce package"
+  }
+}
