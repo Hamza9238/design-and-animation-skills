@@ -15,11 +15,122 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import colorsys
 import json
+import re
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Tuple
+
+
+HEX_COLOR_RE = re.compile(r"^#?([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$")
+
+
+def _parse_hex(value: str) -> Optional[Tuple[int, int, int]]:
+    m = HEX_COLOR_RE.match(value.strip())
+    if not m:
+        return None
+    h = m.group(1)
+    if len(h) == 3:
+        h = "".join(c * 2 for c in h)
+    return int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
+
+
+def _rgb_to_hex(rgb: Tuple[int, int, int]) -> str:
+    return "#{:02X}{:02X}{:02X}".format(*(max(0, min(255, int(c))) for c in rgb))
+
+
+def _channel_lum(c: int) -> float:
+    s = c / 255.0
+    return s / 12.92 if s <= 0.04045 else ((s + 0.055) / 1.055) ** 2.4
+
+
+def _rel_lum(rgb: Tuple[int, int, int]) -> float:
+    return 0.2126 * _channel_lum(rgb[0]) + 0.7152 * _channel_lum(rgb[1]) + 0.0722 * _channel_lum(rgb[2])
+
+
+def _contrast(c1: Tuple[int, int, int], c2: Tuple[int, int, int]) -> float:
+    l1, l2 = _rel_lum(c1), _rel_lum(c2)
+    hi, lo = (l1, l2) if l1 >= l2 else (l2, l1)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+def _ensure_min_contrast(fg: Tuple[int, int, int], bg: Tuple[int, int, int], target: float) -> Tuple[int, int, int]:
+    if _contrast(fg, bg) >= target:
+        return fg
+    h, l, s = colorsys.rgb_to_hls(fg[0] / 255.0, fg[1] / 255.0, fg[2] / 255.0)
+    step_dir = -1 if _rel_lum(bg) > 0.45 else 1
+    for i in range(1, 201):
+        cand_l = l + step_dir * (i / 200.0)
+        if not (0.0 <= cand_l <= 1.0):
+            break
+        r, g, b = colorsys.hls_to_rgb(h, cand_l, s)
+        cand = (round(r * 255), round(g * 255), round(b * 255))
+        if _contrast(cand, bg) >= target:
+            return cand
+    return (15, 23, 42) if _rel_lum(bg) > 0.45 else (248, 250, 252)
+
+
+def _calibrate_tokens(tokens: Dict[str, str], primary: Optional[str], background: Optional[str], surface: Optional[str]) -> Dict[str, str]:
+    out = dict(tokens)
+    if background:
+        bg_rgb = _parse_hex(background)
+        if bg_rgb is None:
+            raise ValueError(f"Invalid background HEX color: {background!r}")
+        out["--color-background"] = _rgb_to_hex(bg_rgb)
+        if _rel_lum(bg_rgb) < 0.25:
+            out["--color-text-primary"] = "#ECF3F0"
+            out["--color-text-secondary"] = "#A7B7B0"
+            out["--color-border"] = "#25332E"
+            out["--color-danger"] = "#F87171"
+            if not surface:
+                h, l, s = colorsys.rgb_to_hls(bg_rgb[0] / 255.0, bg_rgb[1] / 255.0, bg_rgb[2] / 255.0)
+                r, g, b = colorsys.hls_to_rgb(h, min(0.22, l + 0.05), min(0.18, s))
+                out["--color-surface"] = _rgb_to_hex((round(r * 255), round(g * 255), round(b * 255)))
+    if surface:
+        sf_rgb = _parse_hex(surface)
+        if sf_rgb is None:
+            raise ValueError(f"Invalid surface HEX color: {surface!r}")
+        out["--color-surface"] = _rgb_to_hex(sf_rgb)
+
+    bg_final = _parse_hex(out["--color-background"]) or (247, 245, 240)
+    sf_final = _parse_hex(out["--color-surface"]) or (255, 255, 255)
+
+    if primary:
+        p_rgb = _parse_hex(primary)
+        if p_rgb is None:
+            raise ValueError(f"Invalid primary HEX color: {primary!r}")
+        bg_is_dark = _rel_lum(bg_final) < 0.25
+        # Step 1: Ensure primary passes >= 3.0:1 UI/link contrast against background
+        p_rgb = _ensure_min_contrast(p_rgb, bg_final, 3.0)
+        # Step 2: Pick optimal button text polarity; if needed, push lightness further in the same direction
+        # so BOTH primary-on-bg >= 3.0 AND primary-fg-on-primary >= 4.5 hold simultaneously.
+        fg_rgb = (5, 32, 24) if bg_is_dark else (255, 255, 255)
+        alt_fg = (255, 255, 255) if bg_is_dark else (5, 32, 24)
+        if _contrast(alt_fg, p_rgb) >= 4.5 and _contrast(alt_fg, p_rgb) > _contrast(fg_rgb, p_rgb):
+            fg_rgb = alt_fg
+        elif _contrast(fg_rgb, p_rgb) < 4.5:
+            p_rgb = _ensure_min_contrast(p_rgb, fg_rgb, 4.5)
+        p_hex = _rgb_to_hex(p_rgb)
+        h, l, s = colorsys.rgb_to_hls(p_rgb[0] / 255.0, p_rgb[1] / 255.0, p_rgb[2] / 255.0)
+        hover_l = min(0.88, l + 0.07) if bg_is_dark else max(0.10, l - 0.07)
+        hr, hg, hb = colorsys.hls_to_rgb(h, hover_l, s)
+        hover_hex = _rgb_to_hex((round(hr * 255), round(hg * 255), round(hb * 255)))
+        focus_rgb = _ensure_min_contrast(p_rgb, bg_final, 3.0)
+        out["--color-primary"] = p_hex
+        out["--color-primary-hover"] = hover_hex
+        out["--color-primary-foreground"] = _rgb_to_hex(fg_rgb)
+        out["--color-focus"] = _rgb_to_hex(focus_rgb)
+
+    # Guarantee text & danger readability on both background and surface
+    tp = _parse_hex(out["--color-text-primary"]) or (20, 27, 24)
+    ts = _parse_hex(out["--color-text-secondary"]) or (72, 84, 78)
+    dg = _parse_hex(out["--color-danger"]) or (185, 28, 28)
+    out["--color-text-primary"] = _rgb_to_hex(_ensure_min_contrast(_ensure_min_contrast(tp, bg_final, 4.5), sf_final, 4.5))
+    out["--color-text-secondary"] = _rgb_to_hex(_ensure_min_contrast(_ensure_min_contrast(ts, bg_final, 4.5), sf_final, 4.5))
+    out["--color-danger"] = _rgb_to_hex(_ensure_min_contrast(dg, sf_final, 4.5))
+    return out
 
 
 DEFAULT_TOKENS: Dict[str, str] = {
@@ -116,14 +227,14 @@ def cmd_init(args: argparse.Namespace) -> int:
             print(f"ERROR: {err}", file=sys.stderr)
         return 2
 
-    tokens = dict(DEFAULT_TOKENS)
-    if args.primary:
-        tokens["--color-primary"] = args.primary.upper() if args.primary.startswith("#") else args.primary
-        tokens["--color-focus"] = tokens["--color-primary"]
-    if args.background:
-        tokens["--color-background"] = args.background.upper() if args.background.startswith("#") else args.background
-    if args.surface:
-        tokens["--color-surface"] = args.surface.upper() if args.surface.startswith("#") else args.surface
+    try:
+        tokens = _calibrate_tokens(DEFAULT_TOKENS, args.primary, args.background, args.surface)
+    except ValueError as exc:
+        if args.json:
+            print(json.dumps({"saved": False, "error": str(exc)}, indent=2))
+        else:
+            print(f"ERROR: {exc}", file=sys.stderr)
+        return 1
 
     direction = args.direction.lower()
     typo = TYPOGRAPHY_PRESETS.get(direction, TYPOGRAPHY_PRESETS["minimal"])

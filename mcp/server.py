@@ -373,6 +373,16 @@ def main() -> int:
             sys.stdout.flush()
             continue
 
+        if not isinstance(req, dict):
+            err_resp = {
+                "jsonrpc": "2.0",
+                "id": None,
+                "error": {"code": -32600, "message": "Invalid Request: JSON-RPC payload must be an object"},
+            }
+            sys.stdout.write(json.dumps(err_resp) + "\n")
+            sys.stdout.flush()
+            continue
+
         resp = dispatch(req)
         if resp is not None:
             sys.stdout.write(json.dumps(resp) + "\n")

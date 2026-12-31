@@ -195,11 +195,30 @@ def build_palette_option(
 
 def extract_from_image(image_path: Path, k: int = 8) -> Dict[str, object]:
     with Image.open(image_path) as img:
-        rgb_img = img.convert("RGB")
-        rgb_img.thumbnail((160, 160))
-        pixels = np.asarray(rgb_img, dtype=np.float32).reshape(-1, 3)
+        rgba_img = img.convert("RGBA")
+        rgba_img.thumbnail((160, 160))
+        arr = np.asarray(rgba_img, dtype=np.float32).reshape(-1, 4)
+        opaque = arr[arr[:, 3] >= 128.0][:, :3]
+        pixels = opaque if opaque.shape[0] > 0 else arr[:, :3]
 
-    clusters = kmeans_palette(pixels, k=k, seed=42)
+    # Deduplicate check so single-color images never fail k-means seeding
+    unique_count = int(np.unique(pixels.astype(np.uint8), axis=0).shape[0])
+    effective_k = max(1, min(k, unique_count))
+    if effective_k == 1:
+        rgb = tuple(int(round(v)) for v in pixels[0])
+        h, l, s = colorsys.rgb_to_hls(rgb[0] / 255.0, rgb[1] / 255.0, rgb[2] / 255.0)
+        clusters = [
+            {
+                "rgb": rgb,
+                "hex": rgb_to_hex(rgb),
+                "share": 1.0,
+                "hue": round(h * 360.0, 1),
+                "lightness": round(l, 3),
+                "saturation": round(s, 3),
+            }
+        ]
+    else:
+        clusters = kmeans_palette(pixels, k=effective_k, seed=42)
     # Filter insignificant noise clusters (< 1.5% coverage) when enough clusters exist
     meaningful = [c for c in clusters if c["share"] >= 0.015] or clusters[:3]
 
