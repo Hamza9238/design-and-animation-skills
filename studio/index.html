@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Design Skills Studio — Premium Frontend Design & Motion Intelligence</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/logo.svg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main workspace</a>
+
+  <div class="app-shell">
+    <!-- Mobile sticky header -->
+    <header class="mobile-header">
+      <button type="button" class="icon-btn" id="mobile-menu-btn" aria-label="Open navigation menu" aria-expanded="false" aria-controls="studio-sidebar">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <line x1="4" y1="7" x2="20" y2="7"></line>
+          <line x1="4" y1="12" x2="20" y2="12"></line>
+          <line x1="4" y1="17" x2="20" y2="17"></line>
+        </svg>
+      </button>
+      <div class="brand-compact">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>Design Skills Studio</span>
+      </div>
+      <button type="button" class="icon-btn" id="mobile-theme-btn" aria-label="Toggle dark or light theme">
+        <span class="theme-icon" aria-hidden="true">◐</span>
+      </button>
+    </header>
+
+    <div class="sidebar-backdrop" id="sidebar-backdrop" hidden></div>
+
+    <!-- Collapsible navigation rail -->
+    <aside class="sidebar" id="studio-sidebar" aria-label="Studio navigation">
+      <div class="sidebar-top">
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">
+            <svg viewBox="0 0 40 40" width="32" height="32" fill="none">
+              <rect width="40" height="40" rx="10" fill="#0F6B52"/>
+              <path d="M10 27C10 18 16 12 25 12H30" stroke="#F7F5F0" stroke-width="2.6" stroke-linecap="round"/>
+              <path d="M15 29C15 22 20 18 26 18H30" stroke="#6EE7B7" stroke-width="2.2" stroke-linecap="round"/>
+              <circle cx="29" cy="12" r="2.6" fill="#D6B16A"/>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">Design Skills</div>
+            <div class="brand-sub">Studio &amp; Prompt Workbench</div>
+          </div>
+        </div>
+        <button type="button" class="icon-btn sidebar-close-btn" id="sidebar-close-btn" aria-label="Close navigation menu">✕</button>
+      </div>
+
+      <nav class="nav-list" role="tablist" aria-label="Studio sections" aria-orientation="vertical">
+        <button type="button" class="nav-item active" role="tab" aria-selected="true" data-view="builder">
+          <span class="nav-index">01</span>
+          <span>Prompt Builder</span>
+        </button>
+        <button type="button" class="nav-item" role="tab" aria-selected="false" data-view="palette">
+          <span class="nav-index">02</span>
+          <span>Palette &amp; Contrast</span>
+        </button>
+        <button type="button" class="nav-item" role="tab" aria-selected="false" data-view="screenshot">
+          <span class="nav-index">03</span>
+          <span>Screenshot Lab</span>
+        </button>
+        <button type="button" class="nav-item" role="tab" aria-selected="false" data-view="motion">
+          <span class="nav-index">04</span>
+          <span>Animation Feel</span>
+        </button>
+        <button type="button" class="nav-item" role="tab" aria-selected="false" data-view="editors">
+          <span class="nav-index">05</span>
+          <span>All 13 Editors</span>
+        </button>
+        <button type="button" class="nav-item" role="tab" aria-selected="false" data-view="workspace">
+          <span class="nav-index">06</span>
+          <span>Workspace &amp; .design</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="status-pill" id="server-status-pill">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="server-status-text">Offline Static Mode</span>
+        </div>
+        <div class="preservation-note">
+          <strong>Frontend Preservation: ON</strong>
+          <span>Zero backend, DB, API, or auth changes.</span>
+        </div>
+        <button type="button" class="btn btn-secondary btn-full" id="desktop-theme-btn">
+          Switch to Dark Mode
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main workspace -->
+    <main class="main" id="main-content" tabindex="-1">
+      <!-- VIEW 1: GUIDED PROMPT BUILDER -->
+      <section class="view active" id="view-builder" role="tabpanel" aria-labelledby="builder-heading">
+        <div class="view-header">
+          <div>
+            <p class="eyebrow">One Intelligent Entry Point</p>
+            <h1 id="builder-heading">Build a Ready-to-Paste Design Prompt</h1>
+            <p class="lead">Pick what looks and feels right—no color-theory math, CSS breakpoints, or animation library jargon required.</p>
+          </div>
+          <div class="header-actions">
+            <button type="button" class="btn btn-secondary" id="surprise-me-btn">Surprise Me</button>
+            <button type="button" class="btn btn-primary" id="copy-prompt-top-btn">Copy Prompt</button>
+          </div>
+        </div>
+
+        <div class="split-layout">
+          <div class="stack-lg">
+            <div class="card">
+              <h2 class="card-title">1. What would you like to do?</h2>
+              <div class="choice-grid" id="mode-grid" role="radiogroup" aria-label="Working mode"></div>
+            </div>
+
+            <div class="card">
+              <h2 class="card-title">2. Project &amp; Visual Direction</h2>
+              <div class="form-grid-2">
+                <div class="field">
+                  <label for="project-type-select">Project Type (21 supported)</label>
+                  <select id="project-type-select"></select>
+                </div>
+                <div class="field">
+                  <label for="audience-input">Who is it for? (optional)</label>
+                  <input id="audience-input" type="text" placeholder="e.g. Specialty coffee shoppers on mobile" />
+                </div>
+              </div>
+              <div class="field">
+                <label for="goal-input">Describe your product or goal in plain English</label>
+                <input id="goal-input" type="text" placeholder="e.g. A warm, distinctive storefront with clean filters and slide-over cart" />
+              </div>
+              <div class="field">
+                <span class="field-label">Visual Style Direction</span>
+                <div class="pill-wrap" id="style-pills"></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h2 class="card-title">3. Colors &amp; Animation Feel</h2>
+              <div class="form-grid-2">
+                <div class="field">
+                  <label for="color-vibe-select">Color Direction</label>
+                  <select id="color-vibe-select">
+                    <option value="Surprise me based on the product">Surprise me (show 3 visual previews)</option>
+                    <option value="Warm and natural">Warm and natural</option>
+                    <option value="Light and minimal">Light and minimal</option>
+                    <option value="Dark and sophisticated">Dark and sophisticated</option>
+                    <option value="Cool and modern">Cool and modern</option>
+                    <option value="Vibrant and energetic">Vibrant and energetic</option>
+                    <option value="Luxury and muted">Luxury and muted</option>
+                    <option value="custom">Use my custom brand color</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="custom-color-input">Custom Color (Name or #HEX)</label>
+                  <input id="custom-color-input" type="text" placeholder="e.g. forest green or #0F6B52" />
+                </div>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="field">
+                  <label for="motion-style-select">Animation Experience</label>
+                  <select id="motion-style-select"></select>
+                </div>
+                <div class="field">
+                  <label for="motion-intensity-select">Animation Intensity</label>
+                  <select id="motion-intensity-select">
+                    <option value="subtle">Subtle (calm, everyday speed)</option>
+                    <option value="balanced" selected>Balanced (recommended default)</option>
+                    <option value="expressive">Expressive (rich choreography)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="check-row">
+                <label class="checkbox-label">
+                  <input type="checkbox" id="existing-repo-toggle" checked />
+                  <span>Existing project — keep <strong>Frontend Preservation Mode ON</strong> (0 backend edits)</span>
+                </label>
+                <label class="checkbox-label">
+                  <input type="checkbox" id="save-profile-toggle" checked />
+                  <span>Remember approved choices in <code>.design/profile.json</code></span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="sticky-column">
+            <div class="card output-card">
+              <div class="card-header-row">
+                <h2 class="card-title">Ready Prompt</h2>
+                <div class="segmented" role="group" aria-label="Prompt format">
+                  <button type="button" class="seg-btn active" data-prompt-fmt="natural">Plain English</button>
+                  <button type="button" class="seg-btn" data-prompt-fmt="command">Quick Command</button>
+                </div>
+              </div>
+              <p class="muted-text">Paste directly into Claude Code, Cursor, VS Code Copilot, Windsurf, Antigravity, Codex, JetBrains, or Zed.</p>
+              <label for="generated-prompt" class="sr-only">Generated prompt text</label>
+              <textarea id="generated-prompt" class="prompt-output" rows="12" readonly></textarea>
+              <div class="action-row">
+                <button type="button" class="btn btn-primary" id="copy-prompt-btn">Copy Prompt</button>
+                <button type="button" class="btn btn-secondary" id="reset-prompt-btn">Reset</button>
+              </div>
+              <div class="routed-summary" id="routed-summary"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: PALETTE & CONTRAST STUDIO -->
+      <section class="view" id="view-palette" role="tabpanel" aria-labelledby="palette-heading" hidden>
+        <div class="view-header">
+          <div>
+            <p class="eyebrow">Color Intelligence</p>
+            <h1 id="palette-heading">Visual Palette &amp; WCAG 2.2 Contrast Studio</h1>
+            <p class="lead">Pick any starting color to see 3 coordinated, accessible UI previews—never just a raw list of hex codes.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="palette-controls">
+            <div class="color-picker-group">
+              <label for="seed-color-picker">Starting Color</label>
+              <div class="color-input-pair">
+                <input type="color" id="seed-color-picker" value="#0F6B52" aria-label="Choose starting color" />
+                <input type="text" id="seed-color-hex" value="#0F6B52" maxlength="7" aria-label="Starting color hex value" />
+              </div>
+            </div>
+            <div class="seed-chips" aria-label="Quick starter colors">
+              <button type="button" class="seed-chip" data-seed="#0F6B52"><span class="swatch-dot" style="background:#0F6B52"></span>Forest Green</button>
+              <button type="button" class="seed-chip" data-seed="#16324F"><span class="swatch-dot" style="background:#16324F"></span>Slate Navy</button>
+              <button type="button" class="seed-chip" data-seed="#B4532A"><span class="swatch-dot" style="background:#B4532A"></span>Terracotta</button>
+              <button type="button" class="seed-chip" data-seed="#6E4B23"><span class="swatch-dot" style="background:#6E4B23"></span>Aged Bronze</button>
+              <button type="button" class="seed-chip" data-seed="#1D4ED8"><span class="swatch-dot" style="background:#1D4ED8"></span>Cobalt</button>
+              <button type="button" class="seed-chip" data-seed="#881337"><span class="swatch-dot" style="background:#881337"></span>Oxblood</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="palette-grid" id="palette-preview-grid"></div>
+
+        <div class="card">
+          <h2 class="card-title">Instant Contrast Checker &amp; Hue-Preserving Auto-Fix</h2>
+          <div class="contrast-lab">
+            <div class="form-grid-3">
+              <div class="field">
+                <label for="cc-fg-hex">Text / Foreground</label>
+                <div class="color-input-pair">
+                  <input type="color" id="cc-fg-picker" value="#10B981" aria-label="Foreground color picker" />
+                  <input type="text" id="cc-fg-hex" value="#10B981" maxlength="7" />
+                </div>
+              </div>
+              <div class="field">
+                <label for="cc-bg-hex">Surface / Background</label>
+                <div class="color-input-pair">
+                  <input type="color" id="cc-bg-picker" value="#FFFFFF" aria-label="Background color picker" />
+                  <input type="text" id="cc-bg-hex" value="#FFFFFF" maxlength="7" />
+                </div>
+              </div>
+              <div class="field align-end">
+                <div class="action-row">
+                  <button type="button" class="btn btn-secondary" id="cc-swap-btn">Swap</button>
+                  <button type="button" class="btn btn-primary" id="cc-autofix-btn">Auto-Fix Contrast</button>
+                </div>
+              </div>
+            </div>
+            <div class="contrast-result-box" id="cc-result-box"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: OFFLINE SCREENSHOT-TO-PALETTE LAB -->
+      <section class="view" id="view-screenshot" role="tabpanel" aria-labelledby="screenshot-heading" hidden>
+        <div class="view-header">
+          <div>
+            <p class="eyebrow">100% Private &amp; Offline</p>
+            <h1 id="screenshot-heading">Screenshot-to-Palette Lab</h1>
+            <p class="lead">Drop any website screenshot to extract dominant UI colors locally in your browser—your image never leaves your device.</p>
+          </div>
+        </div>
+
+        <div class="split-layout">
+          <div class="card">
+            <h2 class="card-title">1. Choose Screenshot &amp; Scope</h2>
+            <div class="dropzone" id="screenshot-dropzone" tabindex="0" role="button" aria-label="Upload or drop a local screenshot image">
+              <input type="file" id="screenshot-file-input" accept="image/*" hidden />
+              <p class="dropzone-title">Drop a screenshot here or click to browse</p>
+              <p class="muted-text">PNG, JPG, or WEBP · Processed locally via HTML Canvas</p>
+            </div>
+            <div class="screenshot-preview-wrap" id="screenshot-preview-wrap" hidden>
+              <img id="screenshot-preview-img" alt="Uploaded reference screenshot preview" />
+              <div class="swatch-strip" id="extracted-swatches"></div>
+            </div>
+
+            <fieldset class="scope-fieldset">
+              <legend>2. What should the AI borrow from this image?</legend>
+              <label class="radio-card">
+                <input type="radio" name="screenshot-scope" value="A" checked />
+                <span><strong>Option A — Colors only (Recommended)</strong><small>Borrow only the extracted palette; design a 100% original layout and branding.</small></span>
+              </label>
+              <label class="radio-card">
+                <input type="radio" name="screenshot-scope" value="B" />
+                <span><strong>Option B — Colors + overall vibe</strong><small>Borrow the palette plus spacing, elevation, and typography mood on an original layout.</small></span>
+              </label>
+              <label class="radio-card">
+                <input type="radio" name="screenshot-scope" value="C" />
+                <span><strong>Option C — Reconstruct layout structure</strong><small>Match spatial grid and section rhythm using your own real copy and brand assets.</small></span>
+              </label>
+            </fieldset>
+          </div>
+
+          <div class="stack-lg">
+            <div class="card">
+              <div class="card-header-row">
+                <h2 class="card-title">Extracted Coordinated Palettes</h2>
+                <button type="button" class="btn btn-secondary" id="load-demo-screenshot-btn">Try Sample Mockup</button>
+              </div>
+              <div id="screenshot-palettes-out" class="stack-md">
+                <p class="muted-text">Upload any screenshot (or click <strong>Try Sample Mockup</strong>) to see 3 WCAG-verified palettes and a ready <code>/from-screenshot</code> prompt.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: ANIMATION FEEL PLAYGROUND -->
+      <section class="view" id="view-motion" role="tabpanel" aria-labelledby="motion-heading" hidden>
+        <div class="view-header">
+          <div>
+            <p class="eyebrow">Experience First, Libraries Hidden</p>
+            <h1 id="motion-heading">Animation Feel Playground</h1>
+            <p class="lead">Click any of the 8 styles to feel its timing, choreography, and reduced-motion fallback live—we select CSS, Motion.dev, or GSAP behind the scenes.</p>
+          </div>
+        </div>
+
+        <div class="split-layout">
+          <div class="card">
+            <h2 class="card-title">Choose a Feel</h2>
+            <div class="motion-style-list" id="motion-playground-list"></div>
+          </div>
+
+          <div class="card sticky-column">
+            <div class="card-header-row">
+              <h2 class="card-title" id="motion-stage-title">Style 1: Apple-inspired Fluid Motion</h2>
+              <button type="button" class="btn btn-secondary" id="replay-motion-btn">Replay Motion</button>
+            </div>
+            <p class="muted-text" id="motion-stage-desc"></p>
+
+            <div class="motion-toolbar">
+              <div class="segmented" id="playground-intensity" role="group" aria-label="Playground intensity">
+                <button type="button" class="seg-btn" data-int="subtle">Subtle</button>
+                <button type="button" class="seg-btn active" data-int="balanced">Balanced</button>
+                <button type="button" class="seg-btn" data-int="expressive">Expressive</button>
+              </div>
+              <label class="checkbox-label">
+                <input type="checkbox" id="simulate-reduced-motion" />
+                <span>Simulate <code>prefers-reduced-motion</code></span>
+              </label>
+            </div>
+
+            <div class="motion-stage" id="motion-stage" data-style="apple" data-intensity="balanced">
+              <div class="stage-eyebrow stage-el">01 / LIVE PREVIEW</div>
+              <div class="stage-headline-mask">
+                <div class="stage-headline stage-el">Interfaces that feel alive, never noisy.</div>
+              </div>
+              <p class="stage-body stage-el">Press the button or toggle the panel to test tactile response and calm interruption.</p>
+              <div class="stage-controls stage-el">
+                <button type="button" class="btn btn-primary stage-btn" id="stage-toggle-btn">Toggle Detail Sheet</button>
+                <span class="stage-chip" id="stage-engine-chip">Engine: CSS / Motion.dev</span>
+              </div>
+              <div class="stage-drawer" id="stage-drawer" data-open="false" aria-hidden="true">
+                <strong>Spatial Continuity</strong>
+                <p>Exits run ~25% faster than enters and immediately calm down under reduced-motion settings.</p>
+              </div>
+            </div>
+
+            <div class="action-row">
+              <button type="button" class="btn btn-primary" id="apply-motion-to-builder-btn">Use This Feel in Prompt Builder</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: ALL 13 EDITORS SETUP HUB -->
+      <section class="view" id="view-editors" role="tabpanel" aria-labelledby="editors-heading" hidden>
+        <div class="view-header">
+          <div>
+            <p class="eyebrow">Universal Plugin &amp; Extension</p>
+            <h1 id="editors-heading">Install in Any Code Editor</h1>
+            <p class="lead">Select your editor to get exact 1-line install commands, MCP configuration, and `.vsix` extension instructions.</p>
+          </div>
+        </div>
+
+        <div class="editor-grid" id="editor-cards-grid"></div>
+
+        <div class="card" id="editor-detail-card">
+          <div class="card-header-row">
+            <div>
+              <h2 class="card-title" id="editor-detail-title">VS Code + GitHub Copilot</h2>
+              <p class="muted-text" id="editor-detail-subtitle"></p>
+            </div>
+            <label class="checkbox-label">
+              <input type="checkbox" id="editor-mcp-toggle" checked />
+              <span>Include <code>--with-mcp</code></span>
+            </label>
+          </div>
+          <div class="field">
+            <label for="editor-target-path">Your Project Folder Path</label>
+            <input id="editor-target-path" type="text" value="." />
+          </div>
+          <div class="code-stack" id="editor-commands-out"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 6: WORKSPACE INSPECTOR & .DESIGN PROFILE -->
+      <section class="view" id="view-workspace" role="tabpanel" aria-labelledby="workspace-heading" hidden>
+        <div class="view-header">
+          <div>
+            <p class="eyebrow">Frontend Preservation &amp; Project Memory</p>
+            <h1 id="workspace-heading">Workspace Inspector &amp; <code>.design/</code> Profile</h1>
+            <p class="lead">Inspect protected backend boundaries and save approved visual choices safely—never overwriting an existing profile without your confirmation.</p>
+          </div>
+          <div class="header-actions">
+            <button type="button" class="btn btn-secondary" id="refresh-workspace-btn">Refresh Inspection</button>
+          </div>
+        </div>
+
+        <div class="banner-info" id="offline-workspace-banner" hidden>
+          <strong>Running in Offline Static Mode:</strong> To inspect a local project folder and save <code>.design/profile.json</code> directly from this UI, start the zero-dependency Studio server:
+          <code>python tools/launch-studio.py --path /path/to/your-project</code>
+        </div>
+
+        <div class="split-layout">
+          <div class="card">
+            <h2 class="card-title">Frontend / Backend Boundary Audit</h2>
+            <div id="workspace-audit-out" class="stack-md">
+              <p class="muted-text">Connecting to local Studio server…</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">Project <code>.design/profile.json</code></h2>
+            <div id="workspace-profile-status" class="muted-text"></div>
+            <form id="profile-save-form" class="stack-md">
+              <div class="field">
+                <label for="prof-name">Project Name</label>
+                <input id="prof-name" type="text" value="My Project" required />
+              </div>
+              <div class="form-grid-2">
+                <div class="field">
+                  <label for="prof-direction">Visual Direction</label>
+                  <select id="prof-direction">
+                    <option value="minimal">Minimal</option>
+                    <option value="editorial" selected>Editorial</option>
+                    <option value="apple-inspired">Apple-inspired</option>
+                    <option value="cinematic">Cinematic</option>
+                    <option value="playful">Playful</option>
+                    <option value="luxury">Luxury</option>
+                    <option value="brutalist">Brutalist</option>
+                    <option value="futuristic">Futuristic</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="prof-primary">Primary HEX Color</label>
+                  <input id="prof-primary" type="text" value="#0F6B52" maxlength="7" required />
+                </div>
+              </div>
+              <div class="form-grid-2">
+                <div class="field">
+                  <label for="prof-anim">Animation Style</label>
+                  <select id="prof-anim">
+                    <option>Apple-inspired Fluid Motion</option>
+                    <option>Cinematic Scroll Storytelling</option>
+                    <option>Playful &amp; Expressive</option>
+                    <option>Editorial &amp; Kinetic Typography</option>
+                    <option>Minimal &amp; Subtle</option>
+                    <option>Functional Micro-interactions</option>
+                    <option>No Motion / Reduced Motion</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="prof-intensity">Intensity</label>
+                  <select id="prof-intensity">
+                    <option value="subtle">Subtle</option>
+                    <option value="balanced" selected>Balanced</option>
+                    <option value="expressive">Expressive</option>
+                  </select>
+                </div>
+              </div>
+              <div class="action-row">
+                <button type="submit" class="btn btn-primary" id="save-profile-btn">Save to .design/profile.json</button>
+                <button type="button" class="btn btn-secondary" id="copy-profile-json-btn">Copy JSON</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Explicit Overwrite Confirmation Dialog (Never overwrite .design/ silently) -->
+  <dialog id="overwrite-dialog" class="modal-dialog" aria-labelledby="overwrite-title">
+    <h2 id="overwrite-title">Replace existing <code>.design/profile.json</code>?</h2>
+    <p class="muted-text">This project already has an approved design profile. Overwriting it will replace the saved colors, typography, and animation preferences.</p>
+    <div class="action-row">
+      <button type="button" class="btn btn-secondary" id="cancel-overwrite-btn">Keep Existing</button>
+      <button type="button" class="btn btn-danger" id="confirm-overwrite-btn">Yes, Approve Overwrite</button>
+    </div>
+  </dialog>
+
+  <!-- Accessible toast live region -->
+  <div class="toast" id="studio-toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
