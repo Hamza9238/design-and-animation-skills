@@ -62,7 +62,7 @@ Convenience wrappers:
 - **VS Code / Cursor / Windsurf / Antigravity / VSCodium Extension (`.vsix`)**:
   ```bash
   python extensions/vscode/scripts/build-vsix.py
-  code --install-extension dist/premium-frontend-design-skills-1.2.0.vsix
+  code --install-extension dist/premium-frontend-design-skills-1.3.0.vsix
   ```
 - **Gemini CLI Extension**:
   ```bash

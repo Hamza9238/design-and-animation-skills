@@ -2,6 +2,22 @@
 
 All notable changes to `premium-frontend-design-skills` are documented in this file following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and Semantic Versioning.
 
+## [1.3.0] - 2026-12-31
+
+### Added
+- **Standalone Visual Design Skills Studio UI (`studio/` + `tools/launch-studio.py`)**:
+  - Zero-dependency, responsive (`360px`–`1440px`), WCAG-verified light & dark web workbench usable with any code editor (or offline via `studio/index.html`).
+  - 6 interactive views: **Guided Prompt Builder** (with `"Surprise Me"`), **Palette & WCAG 2.2 Contrast Studio** (live UI previews + hue-preserving Auto-Fix), **Offline Screenshot-to-Palette Lab** (100% browser-local canvas clustering + A/B/C scope), **Interactive Animation Feel Playground** (feel all 8 motion styles + live reduced-motion simulation), **13-Editor Setup Hub**, and **Live Workspace Inspector & `.design/` Profile Manager** (with explicit HTTP `409` overwrite confirmation dialog).
+- **Native VS Code / OpenVSX Activity Bar UI (`extensions/vscode/`)**:
+  - Added monochrome Activity Bar icon (`media/activity-icon.svg`), interactive **Design Skills Studio** sidebar WebviewView, and `Design Skills: Open Visual Studio Panel` full-tab command with strict CSP nonce, live contrast preview, one-click `"Surprise Me"` / chat send, and safe `.design/` saving.
+
+### Fixed
+- **`tools/design-profile.py` & `extensions/vscode/extension.js`**: Dynamically calibrate `--color-primary-foreground`, `--color-primary-hover`, and `--color-focus` via exact WCAG 2.2 luminance math for any primary color (fixing bright primaries like `#34D399` or `#FACC15` previously pairing with white text), validate HEX inputs cleanly, and sync `.design/tokens.css`.
+- **`tools/check-contrast.py`**: Added support for CSS Color 4 space-separated `rgb(r g b)` syntax.
+- **`tools/extract-palette.py`**: Filtered transparent RGBA pixels (`alpha < 128`) and safely handled single-color / uniform images without k-means division errors.
+- **`mcp/server.py`**: Guarded against malformed non-object JSON-RPC requests (`-32600 Invalid Request`).
+- **Validation & Tests**: Added DOM ID consistency check (`studio/app.js` ↔ `studio/index.html`), WCAG contrast audit on `studio/styles.css`, VS Code manifest-to-code command/view verification, live HTTP Studio API + overwrite-guard tests, and edge-case tests in `tests/test_tools_and_repo.py`.
+
 ## [1.2.0] - 2026-12-30
 
 ### Added

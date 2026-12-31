@@ -4,6 +4,18 @@ You do **not** need to know color theory, CSS grids, breakpoints, or animation l
 
 ---
 
+## Step 0 (Optional): Open the Visual Design Skills Studio UI
+
+Prefer clicking visual previews instead of typing? Launch the zero-dependency Studio UI in your browser (or click the **Design Skills** icon in the VS Code / Cursor / Windsurf Activity Bar):
+
+```bash
+python tools/launch-studio.py --path /path/to/your-project
+```
+
+You can pick your working mode, compare 3 live WCAG-checked color previews, test all 8 animation feels interactively, extract colors offline from a screenshot, and copy a ready-to-paste prompt in seconds.
+
+---
+
 ## Step 1: Copy the Skills Into Your AI Coding Editor
 
 Clone this repository once, then copy `skills/` into your editor's skills folder:

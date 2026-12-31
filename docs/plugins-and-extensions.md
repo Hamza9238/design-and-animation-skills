@@ -72,19 +72,28 @@ python extensions/vscode/scripts/build-vsix.py
 Install the generated `dist/premium-frontend-design-skills-1.2.0.vsix`:
 
 ```bash
-code --install-extension dist/premium-frontend-design-skills-1.2.0.vsix
-cursor --install-extension dist/premium-frontend-design-skills-1.2.0.vsix
-windsurf --install-extension dist/premium-frontend-design-skills-1.2.0.vsix
+code --install-extension dist/premium-frontend-design-skills-1.3.0.vsix
+cursor --install-extension dist/premium-frontend-design-skills-1.3.0.vsix
+windsurf --install-extension dist/premium-frontend-design-skills-1.3.0.vsix
 ```
 
-Inside the editor, open the Command Palette (`Ctrl+Shift+P` / `Cmd+Shift+P`) and run:
+Inside the editor, click the **Design Skills** icon in the Activity Bar to open the **Design Skills Studio** sidebar (or press `Ctrl+Shift+P` / `Cmd+Shift+P` and run):
+- `Design Skills: Open Visual Studio Panel`
 - `Design Skills: Setup Workspace for Editor(s)`
 - `Design Skills: Launch Quick Command Prompt`
 - `Design Skills: Inspect Frontend & Backend Boundaries`
 - `Design Skills: Check Color Contrast (WCAG 2.2)`
 - `Design Skills: View or Create .design Profile`
 
-See [extensions/vscode/README.md](../extensions/vscode/README.md) for Copilot `languageModelTools` details.
+### Option 2B: Launch the Standalone Visual Studio Web UI (For Any Editor)
+
+For JetBrains, Zed, Neovim, Claude Code CLI, Codex, or browser-first workflows, launch the full 6-tab Studio UI locally with zero dependencies:
+
+```bash
+python tools/launch-studio.py --path /path/to/your-project
+```
+
+See [studio/README.md](../studio/README.md) and [extensions/vscode/README.md](../extensions/vscode/README.md) for details.
 
 ---
 
