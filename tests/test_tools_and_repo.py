@@ -2,9 +2,14 @@
 
 from __future__ import annotations
 
+import importlib.util
 import json
+import re
 import subprocess
 import sys
+import threading
+import urllib.error
+import urllib.request
 import zipfile
 from pathlib import Path
 
@@ -33,7 +38,7 @@ def test_validate_project_passes() -> None:
     assert payload["stats"]["skills"] == 15
     assert payload["stats"]["styles"] == 10
     assert payload["stats"]["patterns"] == 9
-    assert payload["stats"]["tools"] == 6
+    assert payload["stats"]["tools"] == 7
     assert payload["stats"]["evals"] >= 11
     assert payload["stats"]["docs"] == 9
     assert payload["stats"]["commands"] == 10
@@ -411,9 +416,162 @@ def test_vscode_vsix_builder_produces_valid_package(tmp_path: Path) -> None:
             "extension/extension.js",
             "extension/README.md",
             "extension/icon.png",
+            "extension/media/activity-icon.svg",
             "extension/LICENSE",
             "extension/bundle/AGENTS.md",
             "extension/bundle/skills/frontend-design-orchestrator/SKILL.md",
             "extension/bundle/commands/design.md",
+            "extension/bundle/studio/index.html",
         ):
             assert req in names, f"Missing expected entry inside VSIX: {req}"
+
+
+def test_edge_cases_contrast_profile_palette_and_mcp(tmp_path: Path) -> None:
+    # 1. CSS Color 4 space-separated rgb() syntax works in check-contrast.py
+    rgb4 = run_tool("check-contrast.py", "--fg", "rgb(15 107 82)", "--bg", "rgb(247 245 240)", "--json")
+    assert rgb4.returncode == 0
+    assert json.loads(rgb4.stdout)["results"][0]["ratio"] >= 4.5
+
+    # 2. Bright primary (#34D399 and #FACC15) in design-profile.py auto-calibrates WCAG-passing tokens
+    for idx, bright_hex in enumerate(("#34D399", "#FACC15")):
+        proj = tmp_path / f"bright-{idx}"
+        proj.mkdir()
+        init_p = run_tool("design-profile.py", "init", "--path", str(proj), "--primary", bright_hex, "--json")
+        assert init_p.returncode == 0, init_p.stderr
+        css_check = run_tool("check-contrast.py", "--css", str(proj / ".design" / "tokens.css"), "--json")
+        assert css_check.returncode == 0, f"Exported CSS failed WCAG for {bright_hex}:\n{css_check.stdout}"
+
+    # Invalid HEX color rejected cleanly
+    bad_proj = tmp_path / "bad-hex"
+    bad_proj.mkdir()
+    bad_p = run_tool("design-profile.py", "init", "--path", str(bad_proj), "--primary", "not-a-color", "--json")
+    assert bad_p.returncode == 1
+
+    # 3. Transparent-background logo PNG & solid single-color PNG handled cleanly by extract-palette.py
+    trans_img = Image.new("RGBA", (64, 64), color=(0, 0, 0, 0))
+    draw = ImageDraw.Draw(trans_img)
+    draw.rectangle([16, 16, 48, 48], fill=(15, 107, 82, 255))
+    trans_path = tmp_path / "transparent-logo.png"
+    trans_img.save(trans_path)
+    tp_proc = run_tool("extract-palette.py", str(trans_path), "--json")
+    assert tp_proc.returncode == 0, tp_proc.stderr
+    assert len(json.loads(tp_proc.stdout)["palettes"]) == 3
+
+    # 4. MCP server guards malformed non-object JSON-RPC and blocks path traversal
+    bad_reqs = "\n".join([
+        json.dumps([1, 2, 3]),
+        json.dumps({
+            "jsonrpc": "2.0",
+            "id": 99,
+            "method": "tools/call",
+            "params": {"name": "load_skill", "arguments": {"kind": "skill", "name": "../../LICENSE"}},
+        }),
+    ]) + "\n"
+    mcp_proc = subprocess.run(
+        [sys.executable, str(REPO_ROOT / "mcp" / "server.py")],
+        input=bad_reqs,
+        cwd=str(REPO_ROOT),
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert mcp_proc.returncode == 0
+    resps = [json.loads(line) for line in mcp_proc.stdout.splitlines() if line.strip()]
+    assert resps[0]["error"]["code"] == -32600
+    assert resps[1]["result"]["isError"] is True
+
+
+def test_studio_ui_dom_ids_contrast_and_live_http_api(tmp_path: Path) -> None:
+    # 1. Verify every document.getElementById("...") in studio/app.js exists in studio/index.html
+    html = (REPO_ROOT / "studio" / "index.html").read_text(encoding="utf-8")
+    js = (REPO_ROOT / "studio" / "app.js").read_text(encoding="utf-8")
+    html_ids = set(re.findall(r'\bid="([^"]+)"', html))
+    # Ignore dynamic IDs created inside JS innerHTML templates
+    dynamic_ids = set(re.findall(r'id="([^"]+)"', js))
+    js_refs = set(re.findall(r'getElementById\("([^"]+)"\)', js))
+    missing_ids = sorted(js_refs - html_ids - dynamic_ids)
+    assert missing_ids == [], f"studio/app.js references missing HTML element IDs: {missing_ids}"
+
+    # 2. Verify Studio's own light & dark CSS tokens pass WCAG 2.2 contrast!
+    studio_contrast = run_tool("check-contrast.py", "--css", str(REPO_ROOT / "studio" / "styles.css"), "--json")
+    assert studio_contrast.returncode == 0, f"studio/styles.css failed WCAG contrast:\n{studio_contrast.stdout}"
+
+    # 3. Spin up launch-studio.py on ephemeral localhost port and test all live endpoints
+    spec = importlib.util.spec_from_file_location("launch_studio", str(TOOLS_DIR / "launch-studio.py"))
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+
+    # Seed mock backend file inside target folder
+    (tmp_path / "prisma").mkdir()
+    (tmp_path / "prisma" / "schema.prisma").write_text("// db\n", encoding="utf-8")
+    (tmp_path / "index.html").write_text("<h1>Hi</h1>\n", encoding="utf-8")
+
+    server = mod.create_server(tmp_path, host="127.0.0.1", port=0)
+    port = server.server_address[1]
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    base = f"http://127.0.0.1:{port}"
+    try:
+        with urllib.request.urlopen(f"{base}/") as r:
+            assert r.status == 200
+            assert "Design Skills Studio" in r.read().decode("utf-8")
+
+        with urllib.request.urlopen(f"{base}/api/health") as r:
+            assert json.loads(r.read().decode("utf-8"))["ok"] is True
+
+        with urllib.request.urlopen(f"{base}/api/inspect") as r:
+            ins = json.loads(r.read().decode("utf-8"))
+            assert ins["prohibited_backend_count"] >= 1
+            assert "prisma/schema.prisma" in ins["prohibited_backend_files"]
+
+        # Create profile -> 200
+        req1 = urllib.request.Request(
+            f"{base}/api/profile",
+            data=json.dumps({"name": "Studio Test", "direction": "editorial", "primary": "#0F6B52"}).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(req1) as r:
+            assert r.status == 200
+            assert json.loads(r.read().decode("utf-8"))["saved"] is True
+
+        # Second create without approveOverwrite -> MUST return 409 Conflict
+        req2 = urllib.request.Request(
+            f"{base}/api/profile",
+            data=json.dumps({"name": "Overwrite Attempt", "direction": "minimal", "primary": "#16324F"}).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        try:
+            urllib.request.urlopen(req2)
+            assert False, "Expected HTTP 409 Conflict when overwriting without approval"
+        except urllib.error.HTTPError as exc:
+            assert exc.code == 409
+            assert json.loads(exc.read().decode("utf-8"))["requires_approval"] is True
+
+        # Approved overwrite -> 200
+        req3 = urllib.request.Request(
+            f"{base}/api/profile",
+            data=json.dumps({
+                "name": "Approved Update",
+                "direction": "minimal",
+                "primary": "#16324F",
+                "approveOverwrite": True,
+            }).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(req3) as r:
+            assert r.status == 200
+            assert json.loads(r.read().decode("utf-8"))["profile"]["visualDirection"] == "minimal"
+
+        # Path traversal attempt must fail with 403 or 404
+        try:
+            urllib.request.urlopen(f"{base}/../LICENSE")
+            assert False, "Expected path traversal to be blocked"
+        except urllib.error.HTTPError as exc:
+            assert exc.code in (403, 404)
+    finally:
+        server.shutdown()
+        server.server_close()

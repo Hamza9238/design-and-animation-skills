@@ -83,6 +83,7 @@ EXPECTED_TOOLS = {
     "inspect-frontend.py",
     "design-profile.py",
     "install-editor.py",
+    "launch-studio.py",
     "validate-project.py",
 }
 
@@ -390,6 +391,32 @@ def validate_repo(root: Path) -> Dict[str, object]:
             ast.parse(py_path.read_text(encoding="utf-8"), filename=str(py_path))
         except SyntaxError as exc:
             errors.append(f"Python syntax error in {rel_py}: {exc}")
+
+    # 14. Studio UI & VS Code extension UI consistency checks
+    for rel_ui in (
+        "studio/index.html",
+        "studio/styles.css",
+        "studio/app.js",
+        "extensions/vscode/media/activity-icon.svg",
+        "extensions/vscode/extension.js",
+    ):
+        if not (root / rel_ui).is_file():
+            errors.append(f"Missing expected UI file: {rel_ui}")
+
+    vs_pkg_path = root / "extensions" / "vscode" / "package.json"
+    vs_ext_path = root / "extensions" / "vscode" / "extension.js"
+    if vs_pkg_path.is_file() and vs_ext_path.is_file():
+        vs_pkg = json.loads(vs_pkg_path.read_text(encoding="utf-8"))
+        vs_ext = vs_ext_path.read_text(encoding="utf-8")
+        for cmd in vs_pkg.get("contributes", {}).get("commands", []):
+            cid = cmd.get("command", "")
+            if cid and f'"{cid}"' not in vs_ext:
+                errors.append(f"VS Code command declared in package.json not registered in extension.js: {cid}")
+        for container_views in vs_pkg.get("contributes", {}).get("views", {}).values():
+            for view in container_views:
+                vid = view.get("id", "")
+                if vid and f'"{vid}"' not in vs_ext:
+                    errors.append(f"VS Code view declared in package.json not registered in extension.js: {vid}")
 
     return {"valid": len(errors) == 0, "stats": stats, "errors": errors}
 
