@@ -33,12 +33,15 @@ BUNDLE_ITEMS = [
     "styles",
     "patterns",
     "editors",
+    "studio",
 ]
 
 CONTENT_TYPES_XML = """<?xml version="1.0" encoding="utf-8"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
   <Default Extension=".json" ContentType="application/json"/>
   <Default Extension=".js" ContentType="application/javascript"/>
+  <Default Extension=".css" ContentType="text/css"/>
+  <Default Extension=".html" ContentType="text/html"/>
   <Default Extension=".md" ContentType="text/markdown"/>
   <Default Extension=".mdc" ContentType="text/markdown"/>
   <Default Extension=".lua" ContentType="text/plain"/>
@@ -153,6 +156,11 @@ def build_vsix(out_path: Optional[Path] = None, sync_only: bool = False) -> Path
         # Core extension files
         for fname in ("package.json", "extension.js", "README.md", "icon.png"):
             zf.write(EXT_DIR / fname, f"extension/{fname}")
+        media_dir = EXT_DIR / "media"
+        if media_dir.is_dir():
+            for item in sorted(media_dir.rglob("*")):
+                if item.is_file():
+                    zf.write(item, f"extension/{item.relative_to(EXT_DIR).as_posix()}")
         zf.write(REPO_ROOT / "LICENSE", "extension/LICENSE")
 
         # Bundled skills, commands, styles, patterns, editors, AGENTS.md
