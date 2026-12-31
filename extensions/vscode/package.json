@@ -1,8 +1,8 @@
 {
   "name": "premium-frontend-design-skills",
   "displayName": "Premium Frontend Design & Motion Intelligence",
-  "description": "Install and orchestrate 15 frontend design, visual color palette, feel-first animation, accessibility, and browser QA Agent Skills across VS Code, Copilot, Cursor, Windsurf, Antigravity, Claude Code, Codex, and more — with Frontend Preservation Mode ON by default.",
-  "version": "1.2.0",
+  "description": "Interactive Activity Bar Studio UI, 15 frontend design & motion Agent Skills, live WCAG 2.2 contrast & palette tools, .design/ profile wizard, and default-on Frontend Preservation across VS Code, Copilot, Cursor, Windsurf, Antigravity, Claude Code, Codex, and more.",
+  "version": "1.3.0",
   "publisher": "hamza9238",
   "license": "MIT",
   "icon": "icon.png",
@@ -41,7 +41,29 @@
   ],
   "main": "./extension.js",
   "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "designSkillsStudio",
+          "title": "Design Skills",
+          "icon": "media/activity-icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "designSkillsStudio": [
+        {
+          "type": "webview",
+          "id": "designSkills.studioView",
+          "name": "Design Skills Studio"
+        }
+      ]
+    },
     "commands": [
+      {
+        "command": "designSkills.openStudio",
+        "title": "Design Skills: Open Visual Studio Panel"
+      },
       {
         "command": "designSkills.setupWorkspace",
         "title": "Design Skills: Setup Workspace for Editor(s)"
